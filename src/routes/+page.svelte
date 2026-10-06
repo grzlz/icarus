@@ -71,8 +71,22 @@
 	<meta property="og:url" content="https://icarus.mx" />
 	<meta property="og:site_name" content="Icarus" />
 	<meta property="og:locale" content="es_MX" />
+	<!-- Preview card for shared links; regenerate with scripts/og-image.mjs -->
+	<meta property="og:image" content="https://icarus.mx/og.jpg" />
+	<meta property="og:image:type" content="image/jpeg" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta
+		property="og:image:alt"
+		content="Playera negra con la frase “gpi a un gpu” junto al texto: Playeras y sudaderas para quienes viven en la terminal"
+	/>
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="Icarus · Para quienes viven en la terminal" />
+	<meta
+		name="twitter:description"
+		content="Playeras y sudaderas con frases para quienes viven en la terminal. Estampado o bordado, hecho en México."
+	/>
+	<meta name="twitter:image" content="https://icarus.mx/og.jpg" />
 </svelte:head>
 
 <!-- ───────────── MASTHEAD: the statement, set big; the flagship tee spins in the lower-right quarter ───────────── -->
