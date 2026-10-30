@@ -187,7 +187,9 @@ const catalog = [
 
 export const products = catalog.map((p) => ({
 	...p,
-	image: p.image === null ? null : `/shirts/${p.slug}.webp`
+	image: p.image === null ? null : `/shirts/${p.slug}.webp`,
+	// 512px copy for grid cards on phones (scripts/shirt-thumbs.mjs).
+	thumb: p.image === null ? null : `/shirts/sm/${p.slug}.webp`
 }));
 
 // WhatsApp order link with the piece prefilled — shared by spreads and cards.

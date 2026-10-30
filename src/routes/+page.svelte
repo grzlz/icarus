@@ -6,6 +6,7 @@
 	import { products } from '$lib/products.js';
 	import { knob, track } from '$lib/ab/client.js';
 	import { page } from '$app/state';
+	import { replaceState } from '$app/navigation';
 
 	const filters = [
 		{ id: 'todo', label: 'Todo' },
@@ -31,13 +32,13 @@
 	let filterNav = $state();
 	$effect(() => {
 		const btn = filterNav?.querySelector(`[data-filter="${active}"]`);
-		if (btn) filterNav.scrollLeft = btn.offsetLeft - filterNav.offsetLeft - 20;
+		if (btn) filterNav.scrollLeft = btn.offsetLeft - filterNav.offsetLeft - 10;
 	});
 
 	function setFilter(id) {
 		active = id;
 		track('filtro', { meta: id });
-		history.replaceState(null, '', id === 'todo' ? '/' : `/#${id}`);
+		replaceState(id === 'todo' ? '/' : `/#${id}`, {});
 	}
 
 	function matchesFilter(p, id) {
@@ -128,14 +129,17 @@
 
 <!-- Wrapper bounds the sticky filter line to the catalog. -->
 <div>
-	<!-- ───────────── INDEX LINE: filters + count. Sticks under the navbar (53px);
-     on mobile the filters scroll sideways instead of wrapping. ───────────── -->
-	<div id="catalogo" class="bg-bone-50 sticky top-[53px] z-40 scroll-mt-[53px]">
+	<!-- ───────────── INDEX LINE: filters + count. Sticks under the navbar, 1px
+     up so its top rule merges with the navbar's bottom rule; on mobile the filters scroll sideways instead of wrapping. ───────────── -->
+	<div
+		id="catalogo"
+		class="bg-bone-50 sticky top-[calc(var(--nav-h)-1px)] z-40 scroll-mt-[var(--nav-h)]"
+	>
 		<div class="mx-auto w-full max-w-[1400px] px-5 md:px-10">
 			<div class="rule flex items-baseline justify-between gap-6 border-y py-4">
 				<nav
 					bind:this={filterNav}
-					class="-my-2 flex min-w-0 items-baseline gap-x-5 overflow-x-auto [mask-image:linear-gradient(to_right,black_85%,transparent)] py-2 pr-6 [scrollbar-width:none] sm:[mask-image:none] sm:pr-0"
+					class="-mx-2.5 -my-3.5 flex min-w-0 items-baseline overflow-x-auto [mask-image:linear-gradient(to_right,black_85%,transparent)] pr-6 [scrollbar-width:none] sm:[mask-image:none] sm:pr-0"
 					aria-label="Filtros"
 				>
 					{#each filters as filter (filter.id)}
@@ -143,7 +147,8 @@
 							data-filter={filter.id}
 							onclick={() => setFilter(filter.id)}
 							aria-pressed={active === filter.id}
-							class="label shrink-0 cursor-pointer transition-colors {active === filter.id
+							class="label shrink-0 cursor-pointer px-2.5 py-3.5 transition-colors focus-visible:-outline-offset-2 {active ===
+							filter.id
 								? 'text-ink-950 decoration-icarus-500 underline decoration-2 underline-offset-[6px]'
 								: 'text-grey-500 hover:text-ink-950'}"
 						>
@@ -166,6 +171,8 @@
      zigzags. Grid: 2 columns on mobile, 3 then 4 on desktop. Folios keep counting
      across both, so the serio → nerd order reads as one run. -->
 	<section class="mx-auto w-full max-w-[1400px] px-5 pt-10 pb-24 md:px-10 md:pt-16 md:pb-32">
+		<!-- Every piece is an h3 under this, spread or card, filtered or not. -->
+		<h2 class="sr-only">Catálogo</h2>
 		{#if visible.length === 0}
 			<p class="text-grey-600 py-24 font-mono text-sm">grep: 0 resultados. Prueba otro filtro.</p>
 		{:else}

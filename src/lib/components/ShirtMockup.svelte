@@ -12,7 +12,8 @@
 		garment = 'black',
 		technique = 'estampado',
 		image = null,
-		tag = null,
+		thumb = null, // 512px version of `image`, for small slots
+		sizes = '100vw',
 		size = 'card', // 'card' | 'hero'
 		rounded = 'rounded-2xl'
 	} = $props();
@@ -28,22 +29,16 @@
 </script>
 
 <!-- ring-ink-950/5 is a hairline that adapts via the dark token swap: faint
-     dark line on bone, faint light line on the dark gradient. -->
+     dark line on bone, faint light line on the dark background. -->
 <div
 	class="ring-ink-950/5 relative h-full w-full overflow-hidden ring-1 ring-inset {rounded}"
 	style="background-color: {bg};"
 >
-	{#if tag}
-		<span
-			class="bg-tomato-500 text-bone-50 absolute top-3 left-3 z-10 rounded-full px-2 py-0.5 font-mono text-[9px] font-bold tracking-widest uppercase"
-		>
-			{tag}
-		</span>
-	{/if}
-
 	{#if image}
 		<img
 			src={image}
+			srcset={thumb ? `${thumb} 512w, ${image} 1024w` : undefined}
+			sizes={thumb ? sizes : undefined}
 			alt="{technique === 'bordado' ? 'Bordado' : 'Estampado'} «{phrase.replace(/\n/g, ' ')}»"
 			loading="lazy"
 			class="absolute inset-0 h-full w-full object-cover"

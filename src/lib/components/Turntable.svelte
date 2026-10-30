@@ -4,18 +4,22 @@
 	 * static/turntables/<slug>[-dark].mp4 + .webp poster). A muted looping video,
 	 * no WebGL. The page background is baked in, one encode per theme, so the
 	 * garment floats on the page; this follows the html.dark class that
-	 * ThemeToggle flips. Fills its parent — give the parent a defined size.
+	 * ThemeToggle flips. Fills its parent — give the parent a defined size and
+	 * `position: relative` (the pause button anchors to it).
 	 *
-	 * Reduced motion: the poster frame stays still.
+	 * Reduced motion: the poster frame stays still until the visitor hits play.
 	 */
 	import { tick } from 'svelte';
 
 	let { slug, label } = $props();
 
-	// null until mounted: the server can't know the theme, so the video stays
-	// hidden rather than flash the light encode on a dark page.
+	// null until mounted: the server can't know the theme, so there's no src at
+	// all until then. Otherwise dark-mode visitors download the light encode too.
 	let dark = $state(null);
-	const file = $derived(dark ? `${slug}-dark` : slug);
+	const file = $derived(dark === null ? null : dark ? `${slug}-dark` : slug);
+
+	let video = $state();
+	let paused = $state(true);
 
 	function followTheme() {
 		const html = document.documentElement;
@@ -27,26 +31,62 @@
 	}
 
 	// Reads `file` so it re-runs on a theme swap: a new src pauses the video, so
-	// play once the DOM has it. Autoplay can be refused (data saver); the poster
-	// covers that.
-	function autoplay(video) {
-		if (!file || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		tick().then(() => video.play().catch(() => {}));
+	// play once the DOM has it — unless the visitor paused it. Autoplay can be
+	// refused (data saver); the poster covers that.
+	let stoppedByVisitor = false;
+	function autoplay(el) {
+		if (!file || stoppedByVisitor) return;
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		tick().then(() => el.play().catch(() => {}));
+	}
+
+	function toggle() {
+		if (video.paused) {
+			stoppedByVisitor = false;
+			video.play().catch(() => {});
+		} else {
+			stoppedByVisitor = true;
+			video.pause();
+		}
 	}
 </script>
 
 <video
+	bind:this={video}
 	{@attach followTheme}
 	{@attach autoplay}
-	src="/turntables/{file}.mp4"
-	poster="/turntables/{file}.webp"
+	src={file && `/turntables/${file}.mp4`}
+	poster={file && `/turntables/${file}.webp`}
 	muted
 	loop
 	playsinline
 	preload="auto"
 	aria-label={label}
+	onplay={() => (paused = false)}
+	onpause={() => (paused = true)}
 	class="h-full w-full object-cover {dark === null ? 'invisible' : ''}"
 ></video>
+
+<!-- Anything that moves on its own needs a way to stop it (WCAG 2.2.2). -->
+<button
+	type="button"
+	onclick={toggle}
+	aria-label={paused ? 'Girar la playera' : 'Detener el giro'}
+	class="text-grey-500 hover:text-ink-950 absolute right-0 bottom-0 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors {dark ===
+	null
+		? 'invisible'
+		: ''}"
+>
+	{#if paused}
+		<svg viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+			<path d="M4 2.5v11l9-5.5z" />
+		</svg>
+	{:else}
+		<svg viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+			<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" />
+		</svg>
+	{/if}
+</button>
 
 <style>
 	/* H.264 can land a level off the page color (near-black especially, and

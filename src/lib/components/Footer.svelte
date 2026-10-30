@@ -35,8 +35,8 @@
 	}
 </script>
 
-<!-- id="contacto": the navbar's Contacto link and the old /#contacto anchors
-     land here — the footer form is the site's one signup. -->
+<!-- id="contacto": old /#contacto anchors land here — the footer form is the
+     site's one signup. -->
 <footer id="contacto" class="rule bg-bone-100 text-ink-950 border-t">
 	<div class="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-14 md:grid-cols-4 md:px-10">
 		<!-- Brand -->
@@ -50,59 +50,65 @@
 			</p>
 
 			<form onsubmit={subscribe} class="mt-6 flex max-w-sm flex-col gap-2 sm:flex-row">
+				<label for="footer-email" class="sr-only">Tu correo</label>
 				<input
+					id="footer-email"
 					type="email"
+					autocomplete="email"
+					required
 					bind:value={email}
 					placeholder="tucorreo@dominio.mx"
 					disabled={status === 'loading'}
-					class="rule bg-bone-50 text-ink-950 placeholder-grey-500 focus:border-ink-950 flex-1 rounded-full border px-4 py-2.5 text-sm focus:outline-none"
+					class="rule bg-bone-50 text-ink-950 placeholder-grey-500 focus:border-ink-950 flex-1 rounded-full border px-4 py-3 text-sm"
 				/>
 				<button
 					type="submit"
 					disabled={status === 'loading'}
-					class="bg-ink-950 text-bone-50 hover:bg-ink-800 rounded-full px-5 py-2.5 text-sm font-bold transition-colors disabled:opacity-50"
+					class="bg-ink-950 text-bone-50 hover:bg-ink-800 cursor-pointer rounded-full px-5 py-3 text-sm font-bold transition-colors disabled:opacity-50"
 				>
 					{status === 'loading' ? '...' : 'Avísame'}
 				</button>
 			</form>
-			{#if message}
-				<p class="mt-2 text-xs {status === 'success' ? 'text-ink-950' : 'text-icarus-500'}">
-					{message}
-				</p>
-			{/if}
+			<!-- Always in the DOM so screen readers announce the result. -->
+			<p role="status" class="text-ink-950 mt-2 text-xs empty:hidden">{message}</p>
 		</div>
 
 		<div>
-			<h3 class="label text-grey-600 mb-4">Tienda</h3>
-			<ul class="space-y-2 text-sm">
+			<h2 class="label text-grey-600 mb-2">Tienda</h2>
+			<ul class="text-sm">
 				<li>
-					<a href="/" class="text-ink-950 hover:opacity-60">Toda la mercancía</a>
+					<a href="/" class="text-ink-950 inline-block py-1.5 hover:opacity-60">Toda la mercancía</a
+					>
 				</li>
 				<li>
-					<a href="/#playeras" class="text-ink-950 hover:opacity-60">Playeras</a>
+					<a href="/#playeras" class="text-ink-950 inline-block py-1.5 hover:opacity-60">Playeras</a
+					>
 				</li>
 				<li>
-					<a href="/#sudaderas" class="text-ink-950 hover:opacity-60">Sudaderas</a>
+					<a href="/#sudaderas" class="text-ink-950 inline-block py-1.5 hover:opacity-60"
+						>Sudaderas</a
+					>
 				</li>
 				<li>
-					<a href="/#estampado" class="text-ink-950 hover:opacity-60">Estampado</a>
+					<a href="/#estampado" class="text-ink-950 inline-block py-1.5 hover:opacity-60"
+						>Estampado</a
+					>
 				</li>
 				<li>
-					<a href="/#bordado" class="text-ink-950 hover:opacity-60">Bordado</a>
+					<a href="/#bordado" class="text-ink-950 inline-block py-1.5 hover:opacity-60">Bordado</a>
 				</li>
 			</ul>
 		</div>
 
 		<div>
-			<h3 class="label text-grey-600 mb-4">Info</h3>
-			<ul class="space-y-2 text-sm">
-				<li>
-					<a href="/#contacto" class="text-ink-950 hover:opacity-60">Contacto</a>
-				</li>
+			<h2 class="label text-grey-600 mb-2">Info</h2>
+			<ul class="text-sm">
 				<li>
 					<a
 						href="https://wa.me/525548017016"
-						class="text-ink-950 hover:opacity-60"
+						target="_blank"
+						rel="noopener"
+						class="text-ink-950 inline-block py-1.5 hover:opacity-60"
 						onclick={() => track('whatsapp', { meta: 'footer-link' })}>Dudas y pedidos</a
 					>
 				</li>
@@ -115,11 +121,13 @@
 			class="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-3 px-5 py-5 text-xs md:flex-row md:px-10"
 		>
 			<p class="text-grey-600">&copy; {year} Icarus · Hecho en México con más café que sueño</p>
-			<div class="flex gap-5">
+			<div class="flex gap-7">
 				<a
 					href="https://www.instagram.com/icarus.mx"
+					target="_blank"
+					rel="noopener"
 					aria-label="Instagram"
-					class="text-grey-600 hover:text-ink-950 transition-colors"
+					class="text-grey-600 hover:text-ink-950 -m-3 p-3 transition-colors"
 				>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -134,8 +142,10 @@
 				</a>
 				<a
 					href="https://wa.me/525548017016"
+					target="_blank"
+					rel="noopener"
 					aria-label="WhatsApp"
-					class="text-grey-600 hover:text-ink-950 transition-colors"
+					class="text-grey-600 hover:text-ink-950 -m-3 p-3 transition-colors"
 					onclick={() => track('whatsapp', { meta: 'footer-icono' })}
 				>
 					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" class="h-5 w-5 fill-current">

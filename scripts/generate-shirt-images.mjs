@@ -2,7 +2,8 @@
 // (exact-text canvas reference → GPT Image 1.5 edit), re-encodes to WebP via
 // Chromium's canvas (the API's PNGs are ~1-2 MB; WebP lands ~20-100 KB), and
 // saves static/shirts/<slug>.webp. Costs OpenAI credits per image — skips
-// files that already exist so re-runs only fill gaps.
+// files that already exist so re-runs only fill gaps. Then run
+// scripts/shirt-thumbs.mjs for the 512px phone copies the cards use.
 //
 // Usage: node scripts/generate-shirt-images.mjs
 //   BASE_URL=http://localhost:5188   dev server to render references against

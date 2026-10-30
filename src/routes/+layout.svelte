@@ -44,15 +44,27 @@
 </svelte:head>
 
 <div class="bg-bone-50 text-ink-950 font-primary flex min-h-screen flex-col">
+	<a
+		href="#contenido"
+		class="bg-ink-950 text-bone-50 sr-only z-[60] rounded-full px-4 py-2 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+	>
+		Saltar al contenido
+	</a>
+
 	{#if !isAdmin}
 		<Navbar />
 	{/if}
 
-	{@render children()}
+	<main id="contenido" class="flex flex-1 flex-col">
+		{@render children()}
+	</main>
 
 	{#if !isAdmin}
 		<Footer />
 	{/if}
 </div>
 
-<ThemeToggle />
+<!-- The storefront's toggle lives in the navbar; /admin has its own chrome. -->
+{#if isAdmin}
+	<ThemeToggle floating />
+{/if}

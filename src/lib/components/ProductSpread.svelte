@@ -38,13 +38,15 @@
 				garment={product.garment}
 				technique={product.technique}
 				image={product.image ?? null}
+				thumb={product.thumb ?? null}
+				sizes="(min-width: 768px) 58vw, 100vw"
 				size="hero"
 				rounded=""
 			/>
 		{/if}
 
-		<span class="label text-grey-500 absolute top-4 left-4">
-			{folio}<span class="text-grey-400">/{total}</span>
+		<span class="label text-plate-label absolute top-4 left-4">
+			{folio}/{total}
 		</span>
 
 		{#if spinning && product.type === 'Sudadera'}
@@ -70,7 +72,7 @@
 
 		{#if product.tag}
 			<span
-				class="label bg-icarus-500 absolute top-3.5 right-4 rounded-full px-2.5 py-1 text-white"
+				class="label bg-icarus-500 dark:text-bone-50 absolute top-3.5 right-4 rounded-full px-2.5 py-1 text-white"
 			>
 				{product.tag}
 			</span>
@@ -79,9 +81,9 @@
 
 	<!-- Caption. Left-aligned, the phrase gets the size. -->
 	<div class="grid gap-4">
-		<h2 class="display text-ink-950 text-[clamp(1.9rem,3.4vw,3rem)]">
+		<h3 class="display text-ink-950 text-[clamp(1.9rem,3.4vw,3rem)]">
 			“{oneLine}”
-		</h2>
+		</h3>
 
 		<div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
 			<p class="label text-grey-600">
@@ -96,7 +98,7 @@
 				target="_blank"
 				rel="noopener"
 				onclick={() => onorder?.(product)}
-				class="text-ink-950 hover:text-icarus-500 text-sm font-semibold transition-colors"
+				class="text-ink-950 decoration-icarus-500 -my-3 py-3 text-sm font-semibold decoration-2 underline-offset-4 hover:underline"
 			>
 				Pedir por WhatsApp <span aria-hidden="true">↗</span>
 			</a>
@@ -104,9 +106,9 @@
 				type="button"
 				onclick={() => onspin?.(spinning ? null : product)}
 				aria-pressed={spinning}
-				class="label text-grey-600 hover:text-ink-950 cursor-pointer transition-colors {spinning
-					? 'text-icarus-500'
-					: ''}"
+				class="label -my-3.5 cursor-pointer py-3.5 transition-colors {spinning
+					? 'text-ink-950 decoration-icarus-500 underline decoration-2 underline-offset-[6px]'
+					: 'text-grey-600 hover:text-ink-950'}"
 			>
 				{spinning ? 'ver foto' : 'girar en 3d'}
 			</button>
