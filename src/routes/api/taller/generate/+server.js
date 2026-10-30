@@ -27,7 +27,8 @@ const COLORS = {
 	black: 'true black',
 	white: 'pure white',
 	grey: 'heather grey',
-	olive: 'olive green'
+	olive: 'olive green',
+	blue: 'medium royal blue'
 };
 
 const SCENES = {
