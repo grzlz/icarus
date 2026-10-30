@@ -111,13 +111,11 @@
 >
 	<div class="md:col-span-9">
 		<h1 class="display text-ink-950 max-w-[15ch] text-[clamp(2.75rem,7.5vw,7.5rem)]">
-			Playeras y sudaderas para quienes viven en la <em class="text-icarus-500 not-italic"
-				>terminal</em
-			>.
+			Todo empieza con una <em class="text-icarus-500 not-italic">línea</em>.
 		</h1>
 		<p class="text-grey-600 mt-8 max-w-md text-base leading-relaxed md:text-lg">
-			Una sola frase por pieza, impresa o bordada en algodón suave, para llevar puesto lo que casi
-			siempre se queda en la pantalla.
+			Una sola frase por pieza, impresa o bordada en algodón suave, para quienes pasan sus días en
+			la terminal.
 		</p>
 	</div>
 
