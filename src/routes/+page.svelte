@@ -1,6 +1,7 @@
 <script>
 	import { reveal } from '$lib/actions/reveal.js';
 	import ProductSpread from '$lib/components/ProductSpread.svelte';
+	import ProductCard from '$lib/components/ProductCard.svelte';
 	import Turntable from '$lib/components/Turntable.svelte';
 	import { products } from '$lib/products.js';
 	import { knob, track } from '$lib/ab/client.js';
@@ -25,6 +26,14 @@
 	}
 	$effect(() => applyHash());
 
+	// On mobile the filter row scrolls sideways; keep the active chip in view
+	// (e.g. landing on /#bordado, which sits past the edge).
+	let filterNav = $state();
+	$effect(() => {
+		const btn = filterNav?.querySelector(`[data-filter="${active}"]`);
+		if (btn) filterNav.scrollLeft = btn.offsetLeft - filterNav.offsetLeft - 20;
+	});
+
 	function setFilter(id) {
 		active = id;
 		track('filtro', { meta: id });
@@ -42,6 +51,13 @@
 	// terminal cut — the `nerd` score is the running order.
 	const ordered = [...products].sort((a, b) => (a.nerd ?? 3) - (b.nerd ?? 3));
 	let visible = $derived(ordered.filter((p) => matchesFilter(p, active)));
+
+	// The unfiltered catalog opens with a few big spreads, then turns into a
+	// dense grid so the whole drop scans in a couple of screens. A filter means
+	// the shopper is hunting, so it goes straight to the grid.
+	const FEATURED = 4;
+	let featured = $derived(active === 'todo' ? visible.slice(0, FEATURED) : []);
+	let rest = $derived(visible.slice(featured.length));
 
 	// The masthead's render: the flagship tee.
 	const flagship = products.find((p) => p.slug === 'estampado-gpi-a-un-gpu');
@@ -111,58 +127,88 @@
 	</div>
 </header>
 
-<!-- ───────────── INDEX LINE: filters + count, one rule above and below ───────────── -->
-<div id="catalogo" class="mx-auto w-full max-w-[1400px] px-5 md:px-10">
-	<div class="rule flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-y py-4">
-		<nav class="flex flex-wrap items-baseline gap-x-5 gap-y-2" aria-label="Filtros">
-			{#each filters as filter (filter.id)}
-				<button
-					onclick={() => setFilter(filter.id)}
-					aria-pressed={active === filter.id}
-					class="label cursor-pointer transition-colors {active === filter.id
-						? 'text-ink-950 decoration-icarus-500 underline decoration-2 underline-offset-[6px]'
-						: 'text-grey-500 hover:text-ink-950'}"
-				>
-					{filter.label}
-				</button>
-			{/each}
-		</nav>
-		<!-- Punto de ajuste 'titulo-drop': editable en vivo desde /admin/experimentos -->
-		<p class="label text-grey-500">
-			{knob(page.data.ab, 'titulo-drop', 'Drop 01')} · {visible.length}
-			{visible.length === 1 ? 'pieza' : 'piezas'}
-		</p>
+<!-- ───────────── INDEX LINE: filters + count. Sticks under the navbar (53px);
+     on mobile the filters scroll sideways instead of wrapping. ───────────── -->
+<div id="catalogo" class="bg-bone-50 sticky top-[53px] z-40 scroll-mt-[53px]">
+	<div class="mx-auto w-full max-w-[1400px] px-5 md:px-10">
+		<div class="rule flex items-baseline justify-between gap-6 border-y py-4">
+			<nav
+				bind:this={filterNav}
+				class="-my-2 flex min-w-0 items-baseline gap-x-5 overflow-x-auto [mask-image:linear-gradient(to_right,black_85%,transparent)] py-2 pr-6 [scrollbar-width:none] sm:[mask-image:none] sm:pr-0"
+				aria-label="Filtros"
+			>
+				{#each filters as filter (filter.id)}
+					<button
+						data-filter={filter.id}
+						onclick={() => setFilter(filter.id)}
+						aria-pressed={active === filter.id}
+						class="label shrink-0 cursor-pointer transition-colors {active === filter.id
+							? 'text-ink-950 decoration-icarus-500 underline decoration-2 underline-offset-[6px]'
+							: 'text-grey-500 hover:text-ink-950'}"
+					>
+						{filter.label}
+					</button>
+				{/each}
+			</nav>
+			<!-- Punto de ajuste 'titulo-drop': editable en vivo desde /admin/experimentos -->
+			<p class="label text-grey-500 shrink-0">
+				<span class="hidden sm:inline">{knob(page.data.ab, 'titulo-drop', 'Drop 01')} ·</span>
+				{visible.length}
+				{visible.length === 1 ? 'pieza' : 'piezas'}
+			</p>
+		</div>
 	</div>
 </div>
 
-<!-- ───────────── CATALOG: spreads on a 12-col editorial grid ─────────────
-     Desktop: pairs alternate a 7/5 then 5/7 split, and the narrow plate drops
-     a little so the eye zigzags down the page instead of scanning rows.
-     Mobile: one column, full width, nothing hidden. -->
+<!-- ───────────── CATALOG: a few spreads, then the grid ─────────────
+     Spreads (desktop): a 7/5 then 5/7 split, the narrow plate dropped so the eye
+     zigzags. Grid: 2 columns on mobile, 3 then 4 on desktop. Folios keep counting
+     across both, so the serio → nerd order reads as one run. -->
 <section class="mx-auto w-full max-w-[1400px] px-5 pt-10 pb-24 md:px-10 md:pt-16 md:pb-32">
 	{#if visible.length === 0}
 		<p class="text-grey-600 py-24 font-mono text-sm">grep: 0 resultados. Prueba otro filtro.</p>
 	{:else}
-		<div class="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-12 md:gap-y-28">
-			{#each visible as product, i (product.slug)}
-				{@const wide = i % 4 === 0 || i % 4 === 3}
-				<div
-					use:reveal={{ delay: (i % 2) * 90 }}
-					class="{wide ? 'md:col-span-7' : 'md:col-span-5 md:pt-24'} {i % 4 === 2
-						? 'md:col-start-1'
-						: ''}"
-				>
-					<ProductSpread
-						{product}
-						index={i}
-						total={visible.length}
-						spinning={spinning === product.slug}
-						onspin={spin}
-						onorder={(p) => track('whatsapp', { meta: p.slug })}
-					/>
-				</div>
-			{/each}
-		</div>
+		{#if featured.length}
+			<div class="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-12 md:gap-y-24">
+				{#each featured as product, i (product.slug)}
+					{@const wide = i % 4 === 0 || i % 4 === 3}
+					<div
+						use:reveal={{ delay: (i % 2) * 90 }}
+						class="{wide ? 'md:col-span-7' : 'md:col-span-5 md:pt-24'} {i % 4 === 2
+							? 'md:col-start-1'
+							: ''}"
+					>
+						<ProductSpread
+							{product}
+							index={i}
+							total={visible.length}
+							spinning={spinning === product.slug}
+							onspin={spin}
+							onorder={(p) => track('whatsapp', { meta: p.slug })}
+						/>
+					</div>
+				{/each}
+			</div>
+		{/if}
+
+		{#if rest.length}
+			<div
+				class="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-8 md:gap-y-14 lg:grid-cols-4 {featured.length
+					? 'rule mt-20 border-t pt-12 md:mt-28 md:pt-16'
+					: ''}"
+			>
+				{#each rest as product, i (product.slug)}
+					<div use:reveal={{ delay: (i % 4) * 60 }}>
+						<ProductCard
+							{product}
+							index={featured.length + i}
+							total={visible.length}
+							onorder={(p) => track('whatsapp', { meta: p.slug })}
+						/>
+					</div>
+				{/each}
+			</div>
+		{/if}
 	{/if}
 </section>
 

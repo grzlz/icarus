@@ -132,7 +132,7 @@ const catalog = [
 		price: '$1,049',
 		tag: 'Nuevo'
 	},
-	// Drop 01.5 — new skus, mockups pending (image: null → phrase placeholder)
+	// Drop 01.5
 	{
 		slug: 'estampado-deploy-en-viernes',
 		nerd: 1,
@@ -141,8 +141,7 @@ const catalog = [
 		garment: 'white',
 		technique: 'estampado',
 		price: '$469',
-		tag: 'Nuevo',
-		image: null
+		tag: 'Nuevo'
 	},
 	{
 		slug: 'estampado-sudo-frio-deployando',
@@ -152,8 +151,7 @@ const catalog = [
 		garment: 'grey',
 		technique: 'estampado',
 		price: '$1,049',
-		tag: null,
-		image: null
+		tag: null
 	},
 	{
 		slug: 'estampado-vim-nano',
@@ -163,8 +161,7 @@ const catalog = [
 		garment: 'blue',
 		technique: 'estampado',
 		price: '$469',
-		tag: null,
-		image: null
+		tag: null
 	},
 	{
 		slug: 'bordado-wq',
@@ -174,8 +171,7 @@ const catalog = [
 		garment: 'white',
 		technique: 'bordado',
 		price: '$570',
-		tag: null,
-		image: null
+		tag: null
 	},
 	{
 		slug: 'estampado-la-vida-es-un-riesgo-kernel',
@@ -185,8 +181,7 @@ const catalog = [
 		garment: 'black',
 		technique: 'estampado',
 		price: '$1,049',
-		tag: 'Nuevo',
-		image: null
+		tag: 'Nuevo'
 	}
 ];
 
@@ -194,3 +189,11 @@ export const products = catalog.map((p) => ({
 	...p,
 	image: p.image === null ? null : `/shirts/${p.slug}.webp`
 }));
+
+// WhatsApp order link with the piece prefilled — shared by spreads and cards.
+export function orderUrl(product) {
+	const phrase = product.phrase.replace(/\n/g, ' ');
+	return `https://wa.me/525548017016?text=${encodeURIComponent(
+		`Hola, quiero la ${product.type.toLowerCase()} “${phrase}” (${product.technique}).`
+	)}`;
+}

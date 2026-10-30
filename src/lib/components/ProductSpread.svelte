@@ -10,17 +10,14 @@
 	import ShirtMockup from '$lib/components/ShirtMockup.svelte';
 	import Shirt3DView from '$lib/components/Shirt3DView.svelte';
 	import { garmentLabel } from '$lib/shirt.js';
+	import { orderUrl } from '$lib/products.js';
 
 	let { product, index, total, spinning = false, onspin, onorder } = $props();
 
 	const folio = $derived(String(index + 1).padStart(2, '0'));
 	const oneLine = $derived(product.phrase.replace(/\n/g, ' '));
 	const garment = $derived(`${product.type} ${garmentLabel(product.garment)}`);
-	const whatsapp = $derived(
-		`https://wa.me/525548017016?text=${encodeURIComponent(
-			`Hola, quiero la ${product.type.toLowerCase()} “${oneLine}” (${product.technique}).`
-		)}`
-	);
+	const whatsapp = $derived(orderUrl(product));
 </script>
 
 <article class="grid gap-5 md:gap-7">
