@@ -46,7 +46,7 @@
 				<p class="wordmark text-xl">Icarus</p>
 			</div>
 			<p class="text-grey-600 mt-4 max-w-sm text-sm">
-				Playeras y sudaderas para los que viven en la terminal. La frase va incluida.
+				Déjanos tu correo y te escribimos una sola vez, el día que salga el Drop 02.
 			</p>
 
 			<form onsubmit={subscribe} class="mt-6 flex max-w-sm flex-col gap-2 sm:flex-row">

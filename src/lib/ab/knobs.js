@@ -9,6 +9,6 @@ export const KNOB_POINTS = [
 	{
 		key: 'drop02-texto',
 		desc: 'Texto del bloque Drop 02 en la franja oscura',
-		fallback: 'Ya se está cocinando.'
+		fallback: 'Las siguientes frases ya están en el horno, esperando su turno.'
 	}
 ];

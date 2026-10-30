@@ -1,8 +1,6 @@
 <script>
 	import { track } from '$lib/ab/client.js';
 
-	let { count = 0 } = $props();
-
 	let scrolled = $state(false);
 </script>
 
@@ -26,11 +24,6 @@
 		</a>
 
 		<div class="flex items-center gap-5 md:gap-8">
-			{#if count}
-				<a href="/#catalogo" class="label text-grey-600 hover:text-ink-950 hidden sm:inline">
-					{count} piezas
-				</a>
-			{/if}
 			<a
 				href="https://wa.me/525548017016"
 				target="_blank"

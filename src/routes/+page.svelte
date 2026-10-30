@@ -76,7 +76,7 @@
 	<title>Icarus · Playeras y sudaderas para quienes viven en la terminal</title>
 	<meta
 		name="description"
-		content="Playeras y sudaderas con frases para quienes viven en la terminal. Estampado a serigrafía o bordado a máquina, hecho en México."
+		content="Una sola frase por pieza, impresa o bordada en algodón suave, para quienes viven en la terminal. Hecho en México."
 	/>
 	<meta property="og:type" content="website" />
 	<meta property="og:title" content="Icarus · Para quienes viven en la terminal" />
@@ -116,7 +116,8 @@
 			>.
 		</h1>
 		<p class="text-grey-600 mt-8 max-w-md text-base leading-relaxed md:text-lg">
-			Algodón bueno, una frase por pieza. <br /> Estampado a serigrafía o bordado a máquina.
+			Una sola frase por pieza, impresa o bordada en algodón suave, para llevar puesto lo que casi
+			siempre se queda en la pantalla.
 		</p>
 	</div>
 
@@ -127,111 +128,132 @@
 	</div>
 </header>
 
-<!-- ───────────── INDEX LINE: filters + count. Sticks under the navbar (53px);
+<!-- Wrapper bounds the sticky filter line to the catalog. -->
+<div>
+	<!-- ───────────── INDEX LINE: filters + count. Sticks under the navbar (53px);
      on mobile the filters scroll sideways instead of wrapping. ───────────── -->
-<div id="catalogo" class="bg-bone-50 sticky top-[53px] z-40 scroll-mt-[53px]">
-	<div class="mx-auto w-full max-w-[1400px] px-5 md:px-10">
-		<div class="rule flex items-baseline justify-between gap-6 border-y py-4">
-			<nav
-				bind:this={filterNav}
-				class="-my-2 flex min-w-0 items-baseline gap-x-5 overflow-x-auto [mask-image:linear-gradient(to_right,black_85%,transparent)] py-2 pr-6 [scrollbar-width:none] sm:[mask-image:none] sm:pr-0"
-				aria-label="Filtros"
-			>
-				{#each filters as filter (filter.id)}
-					<button
-						data-filter={filter.id}
-						onclick={() => setFilter(filter.id)}
-						aria-pressed={active === filter.id}
-						class="label shrink-0 cursor-pointer transition-colors {active === filter.id
-							? 'text-ink-950 decoration-icarus-500 underline decoration-2 underline-offset-[6px]'
-							: 'text-grey-500 hover:text-ink-950'}"
-					>
-						{filter.label}
-					</button>
-				{/each}
-			</nav>
-			<!-- Punto de ajuste 'titulo-drop': editable en vivo desde /admin/experimentos -->
-			<p class="label text-grey-500 shrink-0">
-				<span class="hidden sm:inline">{knob(page.data.ab, 'titulo-drop', 'Drop 01')} ·</span>
-				{visible.length}
-				{visible.length === 1 ? 'pieza' : 'piezas'}
-			</p>
+	<div id="catalogo" class="bg-bone-50 sticky top-[53px] z-40 scroll-mt-[53px]">
+		<div class="mx-auto w-full max-w-[1400px] px-5 md:px-10">
+			<div class="rule flex items-baseline justify-between gap-6 border-y py-4">
+				<nav
+					bind:this={filterNav}
+					class="-my-2 flex min-w-0 items-baseline gap-x-5 overflow-x-auto [mask-image:linear-gradient(to_right,black_85%,transparent)] py-2 pr-6 [scrollbar-width:none] sm:[mask-image:none] sm:pr-0"
+					aria-label="Filtros"
+				>
+					{#each filters as filter (filter.id)}
+						<button
+							data-filter={filter.id}
+							onclick={() => setFilter(filter.id)}
+							aria-pressed={active === filter.id}
+							class="label shrink-0 cursor-pointer transition-colors {active === filter.id
+								? 'text-ink-950 decoration-icarus-500 underline decoration-2 underline-offset-[6px]'
+								: 'text-grey-500 hover:text-ink-950'}"
+						>
+							{filter.label}
+						</button>
+					{/each}
+				</nav>
+				<!-- Punto de ajuste 'titulo-drop': editable en vivo desde /admin/experimentos -->
+				<p class="label text-grey-500 shrink-0">
+					<span class="hidden sm:inline">{knob(page.data.ab, 'titulo-drop', 'Drop 01')} ·</span>
+					{visible.length}
+					{visible.length === 1 ? 'pieza' : 'piezas'}
+				</p>
+			</div>
 		</div>
 	</div>
-</div>
 
-<!-- ───────────── CATALOG: a few spreads, then the grid ─────────────
+	<!-- ───────────── CATALOG: a few spreads, then the grid ─────────────
      Spreads (desktop): a 7/5 then 5/7 split, the narrow plate dropped so the eye
      zigzags. Grid: 2 columns on mobile, 3 then 4 on desktop. Folios keep counting
      across both, so the serio → nerd order reads as one run. -->
-<section class="mx-auto w-full max-w-[1400px] px-5 pt-10 pb-24 md:px-10 md:pt-16 md:pb-32">
-	{#if visible.length === 0}
-		<p class="text-grey-600 py-24 font-mono text-sm">grep: 0 resultados. Prueba otro filtro.</p>
-	{:else}
-		{#if featured.length}
-			<div class="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-12 md:gap-y-24">
-				{#each featured as product, i (product.slug)}
-					{@const wide = i % 4 === 0 || i % 4 === 3}
-					<div
-						use:reveal={{ delay: (i % 2) * 90 }}
-						class="{wide ? 'md:col-span-7' : 'md:col-span-5 md:pt-24'} {i % 4 === 2
-							? 'md:col-start-1'
-							: ''}"
-					>
-						<ProductSpread
-							{product}
-							index={i}
-							total={visible.length}
-							spinning={spinning === product.slug}
-							onspin={spin}
-							onorder={(p) => track('whatsapp', { meta: p.slug })}
-						/>
-					</div>
-				{/each}
-			</div>
-		{/if}
+	<section class="mx-auto w-full max-w-[1400px] px-5 pt-10 pb-24 md:px-10 md:pt-16 md:pb-32">
+		{#if visible.length === 0}
+			<p class="text-grey-600 py-24 font-mono text-sm">grep: 0 resultados. Prueba otro filtro.</p>
+		{:else}
+			{#if featured.length}
+				<div class="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-12 md:gap-y-24">
+					{#each featured as product, i (product.slug)}
+						{@const wide = i % 4 === 0 || i % 4 === 3}
+						<div
+							use:reveal={{ delay: (i % 2) * 90 }}
+							class="{wide ? 'md:col-span-7' : 'md:col-span-5 md:pt-24'} {i % 4 === 2
+								? 'md:col-start-1'
+								: ''}"
+						>
+							<ProductSpread
+								{product}
+								index={i}
+								total={visible.length}
+								spinning={spinning === product.slug}
+								onspin={spin}
+								onorder={(p) => track('whatsapp', { meta: p.slug })}
+							/>
+						</div>
+					{/each}
+				</div>
+			{/if}
 
-		{#if rest.length}
-			<div
-				class="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-8 md:gap-y-14 lg:grid-cols-4 {featured.length
-					? 'rule mt-20 border-t pt-12 md:mt-28 md:pt-16'
-					: ''}"
-			>
-				{#each rest as product, i (product.slug)}
-					<div use:reveal={{ delay: (i % 4) * 60 }}>
-						<ProductCard
-							{product}
-							index={featured.length + i}
-							total={visible.length}
-							onorder={(p) => track('whatsapp', { meta: p.slug })}
-						/>
-					</div>
-				{/each}
-			</div>
+			{#if rest.length}
+				<div
+					class="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-8 md:gap-y-14 lg:grid-cols-4 {featured.length
+						? 'rule mt-20 border-t pt-12 md:mt-28 md:pt-16'
+						: ''}"
+				>
+					{#each rest as product, i (product.slug)}
+						<div use:reveal={{ delay: (i % 4) * 60 }}>
+							<ProductCard
+								{product}
+								index={featured.length + i}
+								total={visible.length}
+								onorder={(p) => track('whatsapp', { meta: p.slug })}
+							/>
+						</div>
+					{/each}
+				</div>
+			{/if}
 		{/if}
-	{/if}
-</section>
+	</section>
+</div>
 
 <!-- ───────────── TÉCNICAS + DROP 02: three columns of type, run-in heads (no eyebrows) ───────────── -->
 <section class="mx-auto w-full max-w-[1400px] px-5 pb-8 md:px-10">
-	<div class="rule grid grid-cols-1 gap-10 border-t pt-10 md:grid-cols-3 md:gap-12 md:pt-14">
+	<div
+		class="rule grid grid-cols-1 gap-10 border-t pt-10 md:grid-cols-2 md:gap-12 md:pt-14 lg:grid-cols-4"
+	>
 		<div use:reveal>
-			<p class="display text-ink-950 text-2xl md:text-3xl">
-				<strong class="font-medium">Estampado.</strong> Serigrafía a mano en CDMX. Tinta suave que aguanta
-				las lavadas.
+			<p class="display text-ink-950 text-xl leading-snug! md:text-2xl">
+				<strong class="font-medium">Estampado.</strong> La frase se imprime a mano, capa por capa, en
+				un taller de la Ciudad de México, y la tinta se queda en la tela lavada tras lavada.
 			</p>
 		</div>
 		<div use:reveal={{ delay: 80 }}>
-			<p class="display text-ink-950 text-2xl md:text-3xl">
-				<strong class="font-medium">Bordado.</strong> Hilo de algodón, puntada por puntada. Cada pieza
-				suma al cluster de GPUs.
+			<p class="display text-ink-950 text-xl leading-snug! md:text-2xl">
+				<strong class="font-medium">Bordado.</strong> Cada letra se cose con hilo de algodón, puntada
+				por puntada, y queda en relieve, como un comentario que nadie se atreve a borrar.
 			</p>
 		</div>
 		<div use:reveal={{ delay: 160 }}>
 			<!-- Punto de ajuste 'drop02-texto': editable en vivo desde /admin/experimentos -->
-			<p class="display text-ink-950 text-2xl md:text-3xl">
+			<p class="display text-ink-950 text-xl leading-snug! md:text-2xl">
 				<strong class="font-medium">Drop 02.</strong>
-				{knob(page.data.ab, 'drop02-texto', 'Ya se está cocinando.')}
+				{knob(
+					page.data.ab,
+					'drop02-texto',
+					'Las siguientes frases ya están en el horno, esperando su turno.'
+				)}
+			</p>
+		</div>
+		<div use:reveal={{ delay: 240 }}>
+			<p class="display text-ink-950 text-xl leading-snug! md:text-2xl">
+				<strong class="font-medium">Para pedir.</strong> Escríbenos por
+				<a
+					href="https://wa.me/525548017016"
+					target="_blank"
+					rel="noopener"
+					onclick={() => track('whatsapp', { meta: 'para-pedir' })}
+					class="decoration-icarus-500 underline decoration-1 underline-offset-4">WhatsApp</a
+				> con la frase que te gustó y tu talla; lo demás lo vemos en la plática.
 			</p>
 		</div>
 	</div>
