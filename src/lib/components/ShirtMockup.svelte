@@ -9,6 +9,7 @@
 
 	let {
 		phrase,
+		line = null, // one-line form for the alt text; defaults to the phrase, flattened
 		garment = 'black',
 		technique = 'estampado',
 		image = null,
@@ -39,7 +40,8 @@
 			src={image}
 			srcset={thumb ? `${thumb} 512w, ${image} 1024w` : undefined}
 			sizes={thumb ? sizes : undefined}
-			alt="{technique === 'bordado' ? 'Bordado' : 'Estampado'} «{phrase.replace(/\n/g, ' ')}»"
+			alt="{technique === 'bordado' ? 'Bordado' : 'Estampado'} «{line ??
+				phrase.replace(/\n/g, ' ')}»"
 			loading="lazy"
 			class="absolute inset-0 h-full w-full object-cover"
 		/>

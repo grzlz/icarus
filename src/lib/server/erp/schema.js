@@ -9,7 +9,7 @@
  * merma, devolución).
  */
 import db from '../db.js';
-import { products as catalog } from '$lib/products.js';
+import { products as catalog, oneLine } from '$lib/products.js';
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS products (
@@ -82,7 +82,7 @@ db.transaction(() => {
 	for (const p of catalog) {
 		upsertCatalog.run({
 			slug: p.slug,
-			name: p.phrase.replace(/\n/g, ' '),
+			name: oneLine(p),
 			category: p.type.toLowerCase(),
 			price_cents: priceToCents(p.price)
 		});

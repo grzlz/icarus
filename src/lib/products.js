@@ -6,6 +6,8 @@
  * Each product:
  * - slug: filename key for the generated mockup in /static/shirts/<slug>.png
  * - phrase: the printed/embroidered text (newlines render as line breaks)
+ * - line: optional one-line form, for a print that breaks mid-token (a CLI
+ *   flag split at its hyphens). Read it through `oneLine()`.
  * - type: 'Playera' | 'Sudadera'
  * - garment: 'black' | 'white' | 'grey' | 'olive' | 'blue' (shirt color)
  * - technique: 'estampado' | 'bordado'
@@ -125,7 +127,8 @@ const catalog = [
 	{
 		slug: 'estampado-dangerously-skip-permissions',
 		nerd: 4,
-		phrase: 'dangerously\nskip\npermissions',
+		phrase: '--dangerously\n-skip\n-permissions',
+		line: '--dangerously-skip-permissions',
 		type: 'Sudadera',
 		garment: 'black',
 		technique: 'estampado',
@@ -192,9 +195,28 @@ export const products = catalog.map((p) => ({
 	thumb: p.image === null ? null : `/shirts/sm/${p.slug}.webp`
 }));
 
+// The piece in focus: it opens the unfiltered catalog as the first spread,
+// ahead of the running order. One at a time; `null` for none.
+export const PINNED = 'estampado-dangerously-skip-permissions';
+
+// The catalog reads top to bottom from the joke anyone gets to the deep
+// terminal cut — the `nerd` score is the running order. `pin` is a slug that
+// jumps to the front; everything else keeps its place.
+export function runningOrder(list, pin = null) {
+	const sorted = [...list].sort((a, b) => (a.nerd ?? 3) - (b.nerd ?? 3));
+	const i = sorted.findIndex((p) => p.slug === pin);
+	if (i > 0) sorted.unshift(...sorted.splice(i, 1));
+	return sorted;
+}
+
+// The phrase on one line, for captions, alt text and messages.
+export function oneLine(product) {
+	return product.line ?? product.phrase.replace(/\n/g, ' ');
+}
+
 // WhatsApp order link with the piece prefilled — shared by spreads and cards.
 export function orderUrl(product) {
-	const phrase = product.phrase.replace(/\n/g, ' ');
+	const phrase = oneLine(product);
 	return `https://wa.me/525548017016?text=${encodeURIComponent(
 		`Hola, quiero la ${product.type.toLowerCase()} “${phrase}” (${product.technique}).`
 	)}`;

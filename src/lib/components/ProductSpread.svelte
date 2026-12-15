@@ -10,12 +10,14 @@
 	import ShirtMockup from '$lib/components/ShirtMockup.svelte';
 	import Shirt3DView from '$lib/components/Shirt3DView.svelte';
 	import { garmentLabel } from '$lib/shirt.js';
-	import { orderUrl } from '$lib/products.js';
+	import { orderUrl, oneLine } from '$lib/products.js';
+	import { typewriter } from '$lib/actions/typewriter.js';
 
-	let { product, index, total, spinning = false, onspin, onorder } = $props();
+	// `typed`: the headline types itself out when it scrolls into view.
+	let { product, index, total, spinning = false, typed = false, onspin, onorder } = $props();
 
 	const folio = $derived(String(index + 1).padStart(2, '0'));
-	const oneLine = $derived(product.phrase.replace(/\n/g, ' '));
+	const line = $derived(oneLine(product));
 	const garment = $derived(`${product.type} ${garmentLabel(product.garment)}`);
 	const whatsapp = $derived(orderUrl(product));
 </script>
@@ -35,6 +37,7 @@
 		{:else}
 			<ShirtMockup
 				phrase={product.phrase}
+				{line}
 				garment={product.garment}
 				technique={product.technique}
 				image={product.image ?? null}
@@ -82,7 +85,7 @@
 	<!-- Caption. Left-aligned, the phrase gets the size. -->
 	<div class="grid gap-4">
 		<h3 class="display text-ink-950 text-[clamp(1.9rem,3.4vw,3rem)]">
-			“{oneLine}”
+			{#if typed}<span use:typewriter>“{line}”</span>{:else}“{line}”{/if}
 		</h3>
 
 		<div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
