@@ -10,7 +10,7 @@
 <!-- One thin masthead bar. Logo and name left; on the right, the theme switch
      and how to order. Its height is --nav-h, which the filter line sticks under. -->
 <nav
-	class="bg-bone-50 sticky top-0 z-50 h-[var(--nav-h)] border-b transition-colors {scrolled
+	class="bg-bone-50/80 sticky top-0 z-50 h-[var(--nav-h)] border-b backdrop-blur-xl backdrop-saturate-150 transition-colors {scrolled
 		? 'rule'
 		: 'border-transparent'}"
 >

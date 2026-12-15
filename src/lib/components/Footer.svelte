@@ -74,7 +74,7 @@
 		</div>
 
 		<div>
-			<h2 class="label text-grey-600 mb-2">Tienda</h2>
+			<h2 class="text-ink-950 mb-2 text-sm font-semibold">Tienda</h2>
 			<ul class="text-sm">
 				<li>
 					<a href="/" class="text-ink-950 inline-block py-1.5 hover:opacity-60">Toda la mercancía</a
@@ -101,7 +101,7 @@
 		</div>
 
 		<div>
-			<h2 class="label text-grey-600 mb-2">Info</h2>
+			<h2 class="text-ink-950 mb-2 text-sm font-semibold">Info</h2>
 			<ul class="text-sm">
 				<li>
 					<a
