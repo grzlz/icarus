@@ -7,6 +7,11 @@
 	 * ThemeToggle flips. Fills its parent — give the parent a defined size and
 	 * `position: relative` (the pause button anchors to it).
 	 *
+	 * The video stays invisible until it actually plays. When iOS refuses
+	 * autoplay (Low Power Mode, some in-app browsers) it draws its native player
+	 * chrome (play button, scrubber, ±10 s) even without `controls`; the still
+	 * poster underneath covers that, and our own button can start it.
+	 *
 	 * Reduced motion: the poster frame stays still until the visitor hits play.
 	 */
 	import { tick } from 'svelte';
@@ -20,6 +25,7 @@
 
 	let video = $state();
 	let paused = $state(true);
+	let started = $state(false);
 
 	function followTheme() {
 		const html = document.documentElement;
@@ -31,8 +37,7 @@
 	}
 
 	// Reads `file` so it re-runs on a theme swap: a new src pauses the video, so
-	// play once the DOM has it — unless the visitor paused it. Autoplay can be
-	// refused (data saver); the poster covers that.
+	// play once the DOM has it — unless the visitor paused it.
 	let stoppedByVisitor = false;
 	function autoplay(el) {
 		if (!file || stoppedByVisitor) return;
@@ -51,20 +56,33 @@
 	}
 </script>
 
+{#if file}
+	<img
+		src="/turntables/{file}.webp"
+		alt=""
+		aria-hidden="true"
+		class="feather absolute inset-0 h-full w-full object-cover"
+	/>
+{/if}
+
 <video
 	bind:this={video}
 	{@attach followTheme}
 	{@attach autoplay}
 	src={file && `/turntables/${file}.mp4`}
-	poster={file && `/turntables/${file}.webp`}
 	muted
 	loop
 	playsinline
+	disablepictureinpicture
+	disableremoteplayback
 	preload="auto"
 	aria-label={label}
 	onplay={() => (paused = false)}
+	onplaying={() => (started = true)}
 	onpause={() => (paused = true)}
-	class="h-full w-full object-cover {dark === null ? 'invisible' : ''}"
+	class="feather pointer-events-none relative h-full w-full object-cover {started
+		? ''
+		: 'opacity-0'}"
 ></video>
 
 <!-- Anything that moves on its own needs a way to stop it (WCAG 2.2.2). -->
@@ -93,7 +111,7 @@
 	   per browser), which reads as a faint square. Feathering the frame edge
 	   removes the edge; 2.5% stays inside the ~3% empty margin turntable.py
 	   frames around the garment, so the hem and sleeve tips are untouched. */
-	video {
+	.feather {
 		mask-image:
 			linear-gradient(to right, transparent, #000 2.5%, #000 97.5%, transparent),
 			linear-gradient(to bottom, transparent, #000 2.5%, #000 97.5%, transparent);
