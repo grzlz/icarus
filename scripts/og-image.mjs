@@ -29,7 +29,7 @@ const html = `<!doctype html>
 </style></head>
 <body>
 	<div class="copy">
-		<h1>Playeras y sudaderas para quienes viven en la <em>terminal</em></h1>
+		<h1>Playeras y hoodies para quienes viven en la <em>terminal</em></h1>
 		<div class="mark"><img src="${logo}" alt=""><span>Icarus</span><span class="url">icarus.mx</span></div>
 	</div>
 	<img class="tee" src="${tee}" alt="">

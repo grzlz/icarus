@@ -18,7 +18,7 @@
 		blue: 'rgba(40, 100, 230, 0.28)'
 	};
 
-	const isTee = $derived(type !== 'Sudadera');
+	const isTee = $derived(type !== 'Hoodie');
 	const lines = $derived(phrase.split('\n'));
 
 	// Fit the longest line into the chest: JetBrains Mono is ~0.6em per char.
@@ -27,7 +27,7 @@
 		Math.min(15, chestWidth / (Math.max(...lines.map((l) => l.length)) * 0.6))
 	);
 	const lineHeight = $derived(fontSize * 1.2);
-	const chestY = $derived(isTee ? 92 : 88);
+	const chestY = $derived(isTee ? 92 : 101);
 	const firstY = $derived(chestY - ((lines.length - 1) * lineHeight) / 2);
 
 	// Stitched frame around an embroidered phrase.
@@ -51,12 +51,22 @@
 			<path d="M85 31 Q100 50 115 31" fill="none" />
 			<path d="M170 88 L182 73 M30 88 L18 73" fill="none" opacity="0.6" />
 		{:else}
+			<!-- body + sleeves, with the hood rising behind the neck -->
 			<path
-				d="M80 28 Q100 44 120 28 L152 38 Q172 50 180 90 L190 170 L172 174 L160 100 L154 96 L154 178 L46 178 L46 96 L40 100 L28 174 L10 170 L20 90 Q28 50 48 38 Z"
+				d="M70 42 C66 18 84 8 100 8 C116 8 134 18 130 42 L156 48 Q174 58 180 94 L190 170 L172 174 L160 104 L156 100 L156 180 L44 180 L44 100 L40 104 L28 174 L10 170 L20 94 Q26 58 44 48 Z"
 			/>
-			<path d="M85 30 Q100 49 115 30" fill="none" />
+			<!-- hood opening, crossing at the neck -->
 			<path
-				d="M46 168 L154 168 M11.5 160 L29.5 164 M188.5 160 L170.5 164"
+				d="M77 42 C79 22 121 22 123 42 C115 50 107 56 100 62 C93 56 85 50 77 42 Z"
+				fill="rgba(0, 0, 0, 0.3)"
+			/>
+			<!-- drawstrings -->
+			<path d="M94 57 L92 76 M106 57 L108 76" fill="none" />
+			<circle cx="92" cy="77.5" r="1.2" />
+			<circle cx="108" cy="77.5" r="1.2" />
+			<!-- kangaroo pocket, waistband, cuffs -->
+			<path
+				d="M68 168 L74 134 L126 134 L132 168 M44 170 L156 170 M11.5 160 L29.5 164 M188.5 160 L170.5 164"
 				fill="none"
 				opacity="0.6"
 			/>

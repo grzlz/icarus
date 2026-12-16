@@ -20,7 +20,7 @@ const QUALITY = { rapido: 'low', calidad: 'high' };
 
 const TYPES = {
 	playera: 't-shirt',
-	sudadera: 'crewneck sweatshirt'
+	hoodie: 'pullover hoodie with a hood, front kangaroo pocket and drawstrings'
 };
 
 const COLORS = {

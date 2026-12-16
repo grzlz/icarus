@@ -18,7 +18,7 @@ export const MODELS = {
 		patch: { position: [-0.08, 0.1, 0.12], scale: [0.14, 0.14, 0.12] },
 		logo: { position: [0.1, 0.14, 0.12], scale: [0.075, 0.075, 0.1] }
 	},
-	Sudadera: {
+	Hoodie: {
 		// "hoodie" by pokoponmaru (CC BY 4.0), via the Objaverse mirror —
 		// see static/models/README.md for provenance and prep steps.
 		url: '/models/sudadera.glb',

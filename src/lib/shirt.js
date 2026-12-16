@@ -6,11 +6,11 @@
  */
 
 export const garments = [
-	{ id: 'black', label: 'negra' },
-	{ id: 'white', label: 'blanca' },
-	{ id: 'grey', label: 'gris' },
-	{ id: 'olive', label: 'olivo' },
-	{ id: 'blue', label: 'azul' }
+	{ id: 'black', label: 'negra', masc: 'negro' },
+	{ id: 'white', label: 'blanca', masc: 'blanco' },
+	{ id: 'grey', label: 'gris', masc: 'gris' },
+	{ id: 'olive', label: 'olivo', masc: 'olivo' },
+	{ id: 'blue', label: 'azul', masc: 'azul' }
 ];
 
 export const techniques = [
@@ -47,6 +47,8 @@ export function logoColor(g) {
 	return g === 'blue' || g === 'olive' ? 'oklch(0.96 0.008 75)' : logoBlue;
 }
 
-export function garmentLabel(g) {
-	return garments.find((x) => x.id === g)?.label ?? 'negra';
+// Color word agreeing with the garment: "playera negra", "hoodie negro".
+export function garmentLabel(g, type = 'Playera') {
+	const found = garments.find((x) => x.id === g) ?? garments[0];
+	return type === 'Hoodie' ? found.masc : found.label;
 }

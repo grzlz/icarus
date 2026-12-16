@@ -8,7 +8,7 @@
  * - phrase: the printed/embroidered text (newlines render as line breaks)
  * - line: optional one-line form, for a print that breaks mid-token (a CLI
  *   flag split at its hyphens). Read it through `oneLine()`.
- * - type: 'Playera' | 'Sudadera'
+ * - type: 'Playera' | 'Hoodie'
  * - garment: 'black' | 'white' | 'grey' | 'olive' | 'blue' (shirt color)
  * - technique: 'estampado' | 'bordado'
  * - price: display string, IVA incluido (16%). El precio que ve el cliente es
@@ -47,7 +47,7 @@ const catalog = [
 		slug: 'estampado-systemctl-restart-major-tom',
 		nerd: 4,
 		phrase: 'systemctl restart\nmajor-tom',
-		type: 'Sudadera',
+		type: 'Hoodie',
 		garment: 'grey',
 		technique: 'estampado',
 		price: '$1,049',
@@ -77,7 +77,7 @@ const catalog = [
 		slug: 'estampado-funciona-en-mi-local',
 		nerd: 1,
 		phrase: 'funciona en\nmi local',
-		type: 'Sudadera',
+		type: 'Hoodie',
 		garment: 'black',
 		technique: 'estampado',
 		price: '$1,049',
@@ -98,7 +98,7 @@ const catalog = [
 		slug: 'bordado-todo',
 		nerd: 2,
 		phrase: '// TODO',
-		type: 'Sudadera',
+		type: 'Hoodie',
 		garment: 'olive',
 		technique: 'bordado',
 		price: '$1,150',
@@ -129,7 +129,7 @@ const catalog = [
 		nerd: 4,
 		phrase: '--dangerously\n-skip\n-permissions',
 		line: '--dangerously-skip-permissions',
-		type: 'Sudadera',
+		type: 'Hoodie',
 		garment: 'black',
 		technique: 'estampado',
 		price: '$1,049',
@@ -150,7 +150,7 @@ const catalog = [
 		slug: 'estampado-sudo-frio-deployando',
 		nerd: 2,
 		phrase: 'sudo frío\ndeployando',
-		type: 'Sudadera',
+		type: 'Hoodie',
 		garment: 'grey',
 		technique: 'estampado',
 		price: '$1,049',
@@ -180,7 +180,7 @@ const catalog = [
 		slug: 'estampado-la-vida-es-un-riesgo-kernel',
 		nerd: 1,
 		phrase: 'la vida es un\nriesgo, kernel',
-		type: 'Sudadera',
+		type: 'Hoodie',
 		garment: 'black',
 		technique: 'estampado',
 		price: '$1,049',
@@ -218,6 +218,6 @@ export function oneLine(product) {
 export function orderUrl(product) {
 	const phrase = oneLine(product);
 	return `https://wa.me/525548017016?text=${encodeURIComponent(
-		`Hola, quiero la ${product.type.toLowerCase()} “${phrase}” (${product.technique}).`
+		`Hola, quiero ${product.type === 'Hoodie' ? 'el' : 'la'} ${product.type.toLowerCase()} “${phrase}” (${product.technique}).`
 	)}`;
 }

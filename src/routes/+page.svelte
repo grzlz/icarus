@@ -17,7 +17,7 @@
 
 	const sections = [
 		{ title: 'Playeras', items: [flagship, ...others.filter((p) => p.type === 'Playera')] },
-		{ title: 'Sudaderas', items: others.filter((p) => p.type === 'Sudadera') }
+		{ title: 'Hoodies', items: others.filter((p) => p.type === 'Hoodie') }
 	];
 
 	const whatsapp = 'https://wa.me/525548017016';
@@ -53,7 +53,7 @@
 </script>
 
 <svelte:head>
-	<title>Icarus · Playeras y sudaderas para quienes viven en la terminal</title>
+	<title>Icarus · Playeras y hoodies para quienes viven en la terminal</title>
 	<meta
 		name="description"
 		content="Una sola frase por pieza, impresa o bordada en algodón suave, para quienes viven en la terminal. Hecho en México."
@@ -62,7 +62,7 @@
 	<meta property="og:title" content="Icarus · Para quienes viven en la terminal" />
 	<meta
 		property="og:description"
-		content="Playeras y sudaderas con frases para quienes viven en la terminal. Estampado o bordado, hecho en México."
+		content="Playeras y hoodies con frases para quienes viven en la terminal. Estampado o bordado, hecho en México."
 	/>
 	<meta property="og:url" content="https://icarus.mx" />
 	<meta property="og:site_name" content="Icarus" />
@@ -74,13 +74,13 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="Playera negra con la frase “gpi a un gpu” junto al texto: Playeras y sudaderas para quienes viven en la terminal"
+		content="Playera negra con la frase “gpi a un gpu” junto al texto: Playeras y hoodies para quienes viven en la terminal"
 	/>
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="Icarus · Para quienes viven en la terminal" />
 	<meta
 		name="twitter:description"
-		content="Playeras y sudaderas con frases para quienes viven en la terminal. Estampado o bordado, hecho en México."
+		content="Playeras y hoodies con frases para quienes viven en la terminal. Estampado o bordado, hecho en México."
 	/>
 	<meta name="twitter:image" content="https://icarus.mx/og.jpg" />
 </svelte:head>
@@ -97,7 +97,7 @@
 		</header>
 
 		<div id="carta">
-			<h1 class="sr-only">Icarus · Playeras y sudaderas</h1>
+			<h1 class="sr-only">Icarus · Playeras y hoodies</h1>
 			{#each sections as section (section.title)}
 				<section>
 					<h2 class="section-title">{section.title}</h2>
@@ -125,7 +125,7 @@
 									</div>
 									<p class="detail">
 										{product.type.toLowerCase()}
-										{garmentLabel(product.garment)} · {product.technique}
+										{garmentLabel(product.garment, product.type)} · {product.technique}
 									</p>
 								</a>
 							</li>

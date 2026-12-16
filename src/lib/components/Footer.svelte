@@ -85,9 +85,7 @@
 					>
 				</li>
 				<li>
-					<a href="/#sudaderas" class="text-ink-950 inline-block py-1.5 hover:opacity-60"
-						>Sudaderas</a
-					>
+					<a href="/#hoodies" class="text-ink-950 inline-block py-1.5 hover:opacity-60">Hoodies</a>
 				</li>
 				<li>
 					<a href="/#estampado" class="text-ink-950 inline-block py-1.5 hover:opacity-60"
