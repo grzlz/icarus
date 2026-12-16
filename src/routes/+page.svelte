@@ -1,63 +1,56 @@
 <script>
-	import Turntable from '$lib/components/Turntable.svelte';
-	import Shelf from '$lib/components/vitrina/Shelf.svelte';
-	import Tile from '$lib/components/vitrina/Tile.svelte';
-	import { products, runningOrder, PINNED } from '$lib/products.js';
+	/*
+	 * The store as a menu: one narrow column on navy, each piece drawn in line
+	 * art with its phrase, then a menu line — phrase · · · price. Thin
+	 * lighter-blue rules frame the column like an editorial page.
+	 */
+	import GarmentSketch from '$lib/components/GarmentSketch.svelte';
+	import { products, orderUrl, oneLine } from '$lib/products.js';
+	import { garmentLabel } from '$lib/shirt.js';
 	import { knob, track } from '$lib/ab/client.js';
 	import { page } from '$app/state';
-	import { replaceState } from '$app/navigation';
 
-	// Technique filter. /#estampado and /#bordado (footer links, /tienda
-	// redirects) land here; /#playeras and /#sudaderas are the shelves' own ids,
-	// so the browser scrolls to them by itself.
-	const techniques = [
-		{ id: 'todo', label: 'Todo' },
-		{ id: 'estampado', label: 'Estampado' },
-		{ id: 'bordado', label: 'Bordado' }
+	const FIRST = 'estampado-gpi-a-un-gpu';
+	const byNerd = (a, b) => (a.nerd ?? 3) - (b.nerd ?? 3);
+	const flagship = products.find((p) => p.slug === FIRST);
+	const others = products.filter((p) => p.slug !== FIRST).sort(byNerd);
+
+	const sections = [
+		{ title: 'Playeras', items: [flagship, ...others.filter((p) => p.type === 'Playera')] },
+		{ title: 'Sudaderas', items: others.filter((p) => p.type === 'Sudadera') }
 	];
-	let technique = $state('todo');
 
-	function applyHash() {
-		const fromHash = window.location.hash.replace('#', '');
-		if (techniques.some((t) => t.id === fromHash)) technique = fromHash;
-	}
-	$effect(() => applyHash());
+	const whatsapp = 'https://wa.me/525548017016';
 
-	function setTechnique(id) {
-		technique = id;
-		track('filtro', { meta: id });
-		replaceState(id === 'todo' ? '/' : `/#${id}`, {});
-	}
+	let email = $state('');
+	let status = $state('idle');
+	let message = $state('');
 
-	// Serio → nerd within each shelf, the pinned piece first; its shelf opens
-	// the catalog.
-	const ordered = runningOrder(products, PINNED);
-	const pinnedType = products.find((p) => p.slug === PINNED)?.type;
-	const shelves = [
-		{
-			id: 'playeras',
-			type: 'Playera',
-			title: 'Playeras.',
-			blurb: 'Algodón suave y una sola frase, estampada o bordada.'
-		},
-		{
-			id: 'sudaderas',
-			type: 'Sudadera',
-			title: 'Sudaderas.',
-			blurb: 'Más gruesas, para las noches largas frente a la terminal.'
+	async function subscribe(e) {
+		e.preventDefault();
+		if (!email) return;
+		status = 'loading';
+		try {
+			const res = await fetch('/api/subscribe', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ email })
+			});
+			const data = await res.json();
+			if (res.ok) {
+				status = 'success';
+				message = 'Listo. Te avisamos.';
+				email = '';
+			} else {
+				status = 'error';
+				message = data.error || 'Error en el envío.';
+			}
+		} catch {
+			status = 'error';
+			message = 'Error de conexión.';
 		}
-	].sort((a, b) => (b.type === pinnedType) - (a.type === pinnedType));
-
-	const piecesFor = (type) =>
-		ordered.filter((p) => p.type === type && (technique === 'todo' || p.technique === technique));
-
-	const order = (p) => track('whatsapp', { meta: p.slug });
-
-	// The masthead's render: the flagship tee.
-	const flagship = products.find((p) => p.slug === 'estampado-gpi-a-un-gpu');
+	}
 </script>
-
-<svelte:window onhashchange={applyHash} />
 
 <svelte:head>
 	<title>Icarus · Playeras y sudaderas para quienes viven en la terminal</title>
@@ -92,100 +85,260 @@
 	<meta name="twitter:image" content="https://icarus.mx/og.jpg" />
 </svelte:head>
 
-<!-- ───────────── MASTHEAD: one sentence in ink, one in grey; the flagship turning beside it ───────────── -->
-<header
-	class="mx-auto grid w-full max-w-[1400px] grid-cols-1 items-end gap-6 px-5 pt-12 md:grid-cols-12 md:gap-10 md:px-10 md:pt-20"
->
-	<h1 class="headline max-w-[18ch] text-[clamp(2.5rem,5.4vw,4.75rem)] md:col-span-8">
-		<span class="text-ink-950"
-			>Todo empieza con una <span class="text-icarus-500">línea</span>.</span
-		>
-		<span class="text-grey-500">Playeras y sudaderas para quienes viven en la terminal.</span>
-	</h1>
-	<!-- Pre-rendered spin (Blender), not WebGL; the video carries the page color. -->
-	<div class="relative ml-auto aspect-square w-[58vw] max-w-[320px] md:col-span-4 md:w-full">
-		<Turntable slug={flagship.slug} label="Playera negra “{flagship.phrase}” girando" />
-	</div>
-</header>
+<div class="menu-page">
+	<div class="menu-col">
+		<header class="menu-head">
+			<a href="/" class="brand" aria-label="Icarus, inicio">
+				<img src="/logo.png" alt="" width="22" height="22" />
+				<span>Icarus</span>
+			</a>
+			<!-- Punto de ajuste 'titulo-drop': editable en vivo desde /admin/experimentos -->
+			<p class="meta">{knob(page.data.ab, 'titulo-drop', 'Drop 01')}</p>
+		</header>
 
-<!-- ───────────── TECHNIQUE: one segmented control ───────────── -->
-<div
-	id="catalogo"
-	class="mx-auto w-full max-w-[1400px] scroll-mt-[var(--nav-h)] px-5 pt-8 md:px-10 md:pt-12"
->
-	<div role="group" aria-label="Técnica" class="bg-bone-200 inline-flex rounded-full p-1">
-		{#each techniques as t (t.id)}
-			<button
-				type="button"
-				onclick={() => setTechnique(t.id)}
-				aria-pressed={technique === t.id}
-				class="cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition-colors {technique ===
-				t.id
-					? 'bg-tile text-ink-950 shadow-[0_1px_4px_rgb(0_0_0/0.08)]'
-					: 'text-grey-600 hover:text-ink-950'}"
-			>
-				{t.label}
-			</button>
-		{/each}
-	</div>
-</div>
+		<div id="carta">
+			<h1 class="sr-only">Icarus · Playeras y sudaderas</h1>
+			{#each sections as section (section.title)}
+				<section>
+					<h2 class="section-title">{section.title}</h2>
+					<ol>
+						{#each section.items as product (product.slug)}
+							<li class="item">
+								<a
+									href={orderUrl(product)}
+									target="_blank"
+									rel="noopener"
+									onclick={() => track('whatsapp', { meta: product.slug })}
+								>
+									<div class="sketch">
+										<GarmentSketch
+											phrase={product.phrase}
+											type={product.type}
+											garment={product.garment}
+											technique={product.technique}
+										/>
+									</div>
+									<div class="line">
+										<span class="name">{oneLine(product)}</span>
+										<span class="leader" aria-hidden="true"></span>
+										<span class="price">{product.price}</span>
+									</div>
+									<p class="detail">
+										{product.type.toLowerCase()}
+										{garmentLabel(product.garment)} · {product.technique}
+									</p>
+								</a>
+							</li>
+						{/each}
+					</ol>
+				</section>
+			{/each}
+		</div>
 
-<!-- ───────────── SHELVES ───────────── -->
-<div class="mt-10 grid gap-8 md:mt-14 md:gap-12">
-	{#each shelves as shelf (shelf.id)}
-		{@const pieces = piecesFor(shelf.type)}
-		{#if pieces.length}
-			<Shelf id={shelf.id} title={shelf.title} blurb={shelf.blurb}>
-				{#each pieces as product (product.slug)}
-					<Tile {product} onorder={order} />
-				{/each}
-			</Shelf>
-		{/if}
-	{/each}
+		<footer class="menu-foot">
+			<p>
+				Para pedir, escríbenos por
+				<a
+					href={whatsapp}
+					target="_blank"
+					rel="noopener"
+					onclick={() => track('whatsapp', { meta: 'footer' })}>WhatsApp</a
+				> con la frase y tu talla.
+			</p>
 
-	<Shelf title="Cómo se hace." blurb="Y cómo pedir la tuya.">
-		{#snippet note(head, text)}
-			<li class="w-[72vw] max-w-[340px] shrink-0 snap-start md:w-[340px]">
-				<div class="bg-tile h-full rounded-3xl p-7 shadow-[0_2px_14px_rgb(0_0_0/0.06)] md:p-8">
-					<p class="text-grey-600 text-[1.0625rem] leading-relaxed">
-						<strong class="text-ink-950 font-semibold">{head}</strong>
-						{text}
-					</p>
+			<form onsubmit={subscribe} class="subscribe">
+				<label for="menu-email">
+					<!-- Punto de ajuste 'drop02-texto': editable en vivo desde /admin/experimentos -->
+					{knob(page.data.ab, 'drop02-texto', 'Avísame del Drop 02')}
+				</label>
+				<div class="field">
+					<input
+						id="menu-email"
+						type="email"
+						autocomplete="email"
+						required
+						bind:value={email}
+						placeholder="tu@correo.mx"
+						disabled={status === 'loading'}
+					/>
+					<button type="submit" disabled={status === 'loading'}>
+						{status === 'loading' ? '…' : '→'}
+						<span class="sr-only">Suscribirme</span>
+					</button>
 				</div>
-			</li>
-		{/snippet}
-		{@render note(
-			'Estampado.',
-			'La frase se imprime a mano, capa por capa, en un taller de la Ciudad de México, y la tinta se queda en la tela lavada tras lavada.'
-		)}
-		{@render note(
-			'Bordado.',
-			'Cada letra se cose con hilo de algodón, puntada por puntada, y queda en relieve, como un comentario que nadie se atreve a borrar.'
-		)}
-		<!-- Punto de ajuste 'drop02-texto': editable en vivo desde /admin/experimentos -->
-		{@render note(
-			'Drop 02.',
-			knob(
-				page.data.ab,
-				'drop02-texto',
-				'Las siguientes frases ya están en el horno, esperando su turno.'
-			)
-		)}
-		<li class="w-[72vw] max-w-[340px] shrink-0 snap-start md:w-[340px]">
-			<div class="bg-tile h-full rounded-3xl p-7 shadow-[0_2px_14px_rgb(0_0_0/0.06)] md:p-8">
-				<p class="text-grey-600 text-[1.0625rem] leading-relaxed">
-					<strong class="text-ink-950 font-semibold">Para pedir.</strong> Escríbenos por
-					<a
-						href="https://wa.me/525548017016"
-						target="_blank"
-						rel="noopener"
-						onclick={() => track('whatsapp', { meta: 'para-pedir' })}
-						class="text-icarus-500 hover:underline">WhatsApp</a
-					> con la frase que te gustó y tu talla; lo demás lo vemos en la plática.
-				</p>
-			</div>
-		</li>
-	</Shelf>
+				<p role="status" class="status">{message}</p>
+			</form>
+
+			<p class="fine">
+				<a href="https://www.instagram.com/icarus.mx" target="_blank" rel="noopener">Instagram</a>
+				· Hecho en México
+			</p>
+		</footer>
+	</div>
 </div>
 
-<div class="h-16 md:h-24"></div>
+<style>
+	.menu-page {
+		--navy: #0a1a35;
+		--rule: #24467a;
+		--sketch-line: #7ea6e0;
+		--sketch-ink: #e3ecfa;
+		--text: #d9e6f8;
+		--muted: #86a2cb;
+
+		min-height: 100vh;
+		background: var(--navy);
+		color: var(--text);
+		font-family: 'JetBrains Mono', ui-monospace, monospace;
+		font-size: 13px;
+		line-height: 1.5;
+	}
+
+	/* The editorial frame: two full-height rules either side of the column. */
+	.menu-col {
+		max-width: 30rem;
+		min-height: 100vh;
+		margin: 0 auto;
+		border-inline: 1px solid var(--rule);
+	}
+
+	.menu-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 1.25rem 1.5rem;
+		border-bottom: 1px solid var(--rule);
+	}
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--text);
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		font-size: 12px;
+	}
+	.brand img {
+		height: 18px;
+		width: auto;
+	}
+	.meta {
+		color: var(--muted);
+		font-size: 11px;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.section-title {
+		padding: 2.5rem 1.5rem 0.75rem;
+		font-family: 'Instrument Serif', Georgia, serif;
+		font-style: italic;
+		font-weight: 400;
+		font-size: 1.75rem;
+		line-height: 1;
+		color: var(--text);
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.item {
+		border-bottom: 1px solid var(--rule);
+	}
+	.item a {
+		display: block;
+		padding: 1.25rem 1.5rem 1.125rem;
+		color: inherit;
+		transition: background-color 160ms ease;
+	}
+	.item a:hover {
+		background: rgba(126, 166, 224, 0.05);
+	}
+	.sketch {
+		width: 52%;
+		max-width: 13rem;
+		margin: 0 auto 0.75rem;
+	}
+
+	/* Restaurant menu line: name, dotted leader, price. */
+	.line {
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+	}
+	.name {
+		color: var(--text);
+	}
+	.leader {
+		flex: 1;
+		border-bottom: 1px dotted var(--muted);
+		transform: translateY(-0.25em);
+		min-width: 1.5rem;
+	}
+	.price {
+		color: var(--text);
+		font-variant-numeric: tabular-nums;
+	}
+	.detail {
+		margin-top: 0.125rem;
+		color: var(--muted);
+		font-size: 11px;
+	}
+
+	.menu-foot {
+		padding: 2.5rem 1.5rem 3rem;
+		color: var(--muted);
+		font-size: 12px;
+	}
+	.menu-foot a {
+		color: var(--text);
+		text-decoration: underline;
+		text-decoration-color: var(--rule);
+		text-underline-offset: 3px;
+	}
+	.subscribe {
+		margin-top: 2rem;
+	}
+	.subscribe label {
+		display: block;
+		margin-bottom: 0.5rem;
+	}
+	.field {
+		display: flex;
+		border-bottom: 1px solid var(--rule);
+	}
+	.field input {
+		flex: 1;
+		min-width: 0;
+		background: transparent;
+		border: 0;
+		padding: 0.5rem 0;
+		color: var(--text);
+		font: inherit;
+	}
+	.field input::placeholder {
+		color: var(--muted);
+		opacity: 0.7;
+	}
+	.field input:focus {
+		outline: none;
+		box-shadow: none;
+	}
+	.field:focus-within {
+		border-color: var(--sketch-line);
+	}
+	.field button {
+		padding: 0.5rem 0 0.5rem 1rem;
+		color: var(--text);
+		cursor: pointer;
+	}
+	.status:empty {
+		display: none;
+	}
+	.status {
+		margin-top: 0.5rem;
+		color: var(--text);
+	}
+	.fine {
+		margin-top: 2.5rem;
+		font-size: 11px;
+	}
+</style>

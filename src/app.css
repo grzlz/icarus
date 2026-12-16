@@ -175,3 +175,8 @@ html {
 		animation: none !important;
 	}
 }
+
+/* The menu homepage is navy edge to edge, overscroll included. */
+html:has(.menu-page) {
+	background-color: #0a1a35;
+}

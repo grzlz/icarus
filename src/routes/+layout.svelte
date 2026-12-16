@@ -10,6 +10,8 @@
 	let canonicalUrl = $derived(`https://icarus.mx${page.url.pathname}`);
 	// /admin brings its own chrome — no store navbar/footer there.
 	let isAdmin = $derived(page.url.pathname.startsWith('/admin'));
+	// The homepage (the menu) brings its own header and footer.
+	let ownChrome = $derived(isAdmin || page.url.pathname === '/');
 
 	// Seconds on page per route, for the experiment dashboards. Flushes once
 	// per path view — on navigation, tab-hide, or close (sendBeacon survives).
@@ -51,7 +53,7 @@
 		Saltar al contenido
 	</a>
 
-	{#if !isAdmin}
+	{#if !ownChrome}
 		<Navbar />
 	{/if}
 
@@ -59,7 +61,7 @@
 		{@render children()}
 	</main>
 
-	{#if !isAdmin}
+	{#if !ownChrome}
 		<Footer />
 	{/if}
 </div>
