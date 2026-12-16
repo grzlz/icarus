@@ -88,6 +88,11 @@
 					<a href="/#hoodies" class="text-ink-950 inline-block py-1.5 hover:opacity-60">Hoodies</a>
 				</li>
 				<li>
+					<a href="/#tote-bags" class="text-ink-950 inline-block py-1.5 hover:opacity-60"
+						>Tote bags</a
+					>
+				</li>
+				<li>
 					<a href="/#estampado" class="text-ink-950 inline-block py-1.5 hover:opacity-60"
 						>Estampado</a
 					>
@@ -121,7 +126,7 @@
 			<p class="text-grey-600">&copy; {year} Icarus · Hecho en México con más café que sueño</p>
 			<div class="flex gap-7">
 				<a
-					href="https://www.instagram.com/icarus.mx"
+					href="https://www.instagram.com/_icarus_mx_/"
 					target="_blank"
 					rel="noopener"
 					aria-label="Instagram"

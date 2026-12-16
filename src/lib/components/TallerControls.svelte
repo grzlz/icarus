@@ -5,7 +5,8 @@
 
 	const types = [
 		{ id: 'playera', label: 'Playera' },
-		{ id: 'hoodie', label: 'Hoodie' }
+		{ id: 'hoodie', label: 'Hoodie' },
+		{ id: 'tote bag', label: 'Tote bag' }
 	];
 	const scenes = [
 		{ id: 'flatlay', label: 'Flat-lay' },

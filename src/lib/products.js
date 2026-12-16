@@ -8,7 +8,7 @@
  * - phrase: the printed/embroidered text (newlines render as line breaks)
  * - line: optional one-line form, for a print that breaks mid-token (a CLI
  *   flag split at its hyphens). Read it through `oneLine()`.
- * - type: 'Playera' | 'Hoodie'
+ * - type: 'Playera' | 'Hoodie' | 'Tote bag'
  * - garment: 'black' | 'white' | 'grey' | 'olive' | 'blue' (shirt color)
  * - technique: 'estampado' | 'bordado'
  * - price: display string, IVA incluido (16%). El precio que ve el cliente es
@@ -185,6 +185,40 @@ const catalog = [
 		technique: 'estampado',
 		price: '$1,049',
 		tag: 'Nuevo'
+	},
+	// Tote bags — no mockups yet, so `image: null`
+	{
+		slug: 'tote-npm-install-despensa',
+		nerd: 1,
+		phrase: 'npm install\ndespensa',
+		type: 'Tote bag',
+		garment: 'white',
+		technique: 'estampado',
+		price: '$299',
+		tag: 'Nuevo',
+		image: null
+	},
+	{
+		slug: 'tote-mv-super-casa',
+		nerd: 3,
+		phrase: 'mv super/*\n~/casa',
+		type: 'Tote bag',
+		garment: 'black',
+		technique: 'estampado',
+		price: '$299',
+		tag: 'Nuevo',
+		image: null
+	},
+	{
+		slug: 'tote-tar-czf-mandado',
+		nerd: 4,
+		phrase: 'tar -czf\nmandado.tgz',
+		type: 'Tote bag',
+		garment: 'white',
+		technique: 'bordado',
+		price: '$399',
+		tag: 'Nuevo',
+		image: null
 	}
 ];
 

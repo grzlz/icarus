@@ -154,6 +154,7 @@
 				<select name="category" class="{input} col-span-1">
 					<option value="playera">Playera</option>
 					<option value="hoodie">Hoodie</option>
+					<option value="tote bag">Tote bag</option>
 					<option value="otro">Otro</option>
 				</select>
 				<input

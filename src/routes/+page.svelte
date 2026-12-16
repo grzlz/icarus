@@ -5,19 +5,42 @@
 	 * lighter-blue rules frame the column like an editorial page.
 	 */
 	import GarmentSketch from '$lib/components/GarmentSketch.svelte';
-	import { products, orderUrl, oneLine } from '$lib/products.js';
+	import { products, orderUrl, oneLine, runningOrder } from '$lib/products.js';
 	import { garmentLabel } from '$lib/shirt.js';
 	import { knob, track } from '$lib/ab/client.js';
 	import { page } from '$app/state';
 
-	const FIRST = 'estampado-gpi-a-un-gpu';
-	const byNerd = (a, b) => (a.nerd ?? 3) - (b.nerd ?? 3);
-	const flagship = products.find((p) => p.slug === FIRST);
-	const others = products.filter((p) => p.slug !== FIRST).sort(byNerd);
+	// The front of the menu: three pieces per section, in this order. Everything
+	// else in the catalog folds into the "ver más" stack at the bottom.
+	const FRONT = {
+		Playera: [
+			'estampado-gpi-a-un-gpu',
+			'estampado-no-es-bug-es-feature',
+			'estampado-deploy-en-viernes'
+		],
+		Hoodie: [
+			'estampado-dangerously-skip-permissions',
+			'estampado-funciona-en-mi-local',
+			'estampado-la-vida-es-un-riesgo-kernel'
+		],
+		'Tote bag': ['tote-npm-install-despensa', 'tote-mv-super-casa', 'tote-tar-czf-mandado']
+	};
+
+	const front = (type) =>
+		FRONT[type].map((slug) => products.find((p) => p.slug === slug)).filter(Boolean);
+	const rest = (type) =>
+		runningOrder(products.filter((p) => p.type === type && !FRONT[type].includes(p.slug)));
 
 	const sections = [
-		{ title: 'Playeras', items: [flagship, ...others.filter((p) => p.type === 'Playera')] },
-		{ title: 'Hoodies', items: others.filter((p) => p.type === 'Hoodie') }
+		{ id: 'playeras', title: 'Playeras', items: front('Playera') },
+		{ id: 'hoodies', title: 'Hoodies', items: front('Hoodie') },
+		{ id: 'tote-bags', title: 'Tote bags', items: front('Tote bag'), right: true }
+	];
+
+	const more = [
+		{ title: 'Más playeras', items: rest('Playera') },
+		{ title: 'Más hoodies', items: rest('Hoodie') },
+		{ title: 'Más accesorios', items: rest('Tote bag') }
 	];
 
 	const whatsapp = 'https://wa.me/525548017016';
@@ -53,7 +76,7 @@
 </script>
 
 <svelte:head>
-	<title>Icarus · Playeras y hoodies para quienes viven en la terminal</title>
+	<title>Icarus · Playeras, hoodies y tote bags para quienes viven en la terminal</title>
 	<meta
 		name="description"
 		content="Una sola frase por pieza, impresa o bordada en algodón suave, para quienes viven en la terminal. Hecho en México."
@@ -62,7 +85,7 @@
 	<meta property="og:title" content="Icarus · Para quienes viven en la terminal" />
 	<meta
 		property="og:description"
-		content="Playeras y hoodies con frases para quienes viven en la terminal. Estampado o bordado, hecho en México."
+		content="Playeras, hoodies y tote bags con frases para quienes viven en la terminal. Estampado o bordado, hecho en México."
 	/>
 	<meta property="og:url" content="https://icarus.mx" />
 	<meta property="og:site_name" content="Icarus" />
@@ -74,16 +97,45 @@
 	<meta property="og:image:height" content="630" />
 	<meta
 		property="og:image:alt"
-		content="Playera negra con la frase “gpi a un gpu” junto al texto: Playeras y hoodies para quienes viven en la terminal"
+		content="Playera negra con la frase “gpi a un gpu” junto al texto: Playeras, hoodies y tote bags para quienes viven en la terminal"
 	/>
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="Icarus · Para quienes viven en la terminal" />
 	<meta
 		name="twitter:description"
-		content="Playeras y hoodies con frases para quienes viven en la terminal. Estampado o bordado, hecho en México."
+		content="Playeras, hoodies y tote bags con frases para quienes viven en la terminal. Estampado o bordado, hecho en México."
 	/>
 	<meta name="twitter:image" content="https://icarus.mx/og.jpg" />
 </svelte:head>
+
+{#snippet item(product)}
+	<li class="item">
+		<a
+			href={orderUrl(product)}
+			target="_blank"
+			rel="noopener"
+			onclick={() => track('whatsapp', { meta: product.slug })}
+		>
+			<div class="sketch">
+				<GarmentSketch
+					phrase={product.phrase}
+					type={product.type}
+					garment={product.garment}
+					technique={product.technique}
+				/>
+			</div>
+			<div class="line">
+				<span class="name">{oneLine(product)}</span>
+				<span class="leader" aria-hidden="true"></span>
+				<span class="price">{product.price}</span>
+			</div>
+			<p class="detail">
+				{product.type.toLowerCase()}
+				{garmentLabel(product.garment, product.type)} · {product.technique}
+			</p>
+		</a>
+	</li>
+{/snippet}
 
 <div class="menu-page">
 	<div class="menu-col">
@@ -97,42 +149,34 @@
 		</header>
 
 		<div id="carta">
-			<h1 class="sr-only">Icarus · Playeras y hoodies</h1>
-			{#each sections as section (section.title)}
-				<section>
+			<h1 class="sr-only">Icarus · Playeras, hoodies y tote bags</h1>
+			{#each sections as section (section.id)}
+				<section id={section.id} class:right={section.right}>
 					<h2 class="section-title">{section.title}</h2>
 					<ol>
 						{#each section.items as product (product.slug)}
-							<li class="item">
-								<a
-									href={orderUrl(product)}
-									target="_blank"
-									rel="noopener"
-									onclick={() => track('whatsapp', { meta: product.slug })}
-								>
-									<div class="sketch">
-										<GarmentSketch
-											phrase={product.phrase}
-											type={product.type}
-											garment={product.garment}
-											technique={product.technique}
-										/>
-									</div>
-									<div class="line">
-										<span class="name">{oneLine(product)}</span>
-										<span class="leader" aria-hidden="true"></span>
-										<span class="price">{product.price}</span>
-									</div>
-									<p class="detail">
-										{product.type.toLowerCase()}
-										{garmentLabel(product.garment, product.type)} · {product.technique}
-									</p>
-								</a>
-							</li>
+							{@render item(product)}
 						{/each}
 					</ol>
 				</section>
 			{/each}
+
+			<div class="more">
+				{#each more as group (group.title)}
+					<details>
+						<summary>Ver {group.title.toLowerCase()}</summary>
+						{#if group.items.length}
+							<ol>
+								{#each group.items as product (product.slug)}
+									{@render item(product)}
+								{/each}
+							</ol>
+						{:else}
+							<p class="empty">Por ahora, solo las tote bags de arriba.</p>
+						{/if}
+					</details>
+				{/each}
+			</div>
 		</div>
 
 		<footer class="menu-foot">
@@ -143,7 +187,7 @@
 					target="_blank"
 					rel="noopener"
 					onclick={() => track('whatsapp', { meta: 'footer' })}>WhatsApp</a
-				> con la frase y tu talla.
+				> con la frase y, si es prenda, tu talla.
 			</p>
 
 			<form onsubmit={subscribe} class="subscribe">
@@ -170,7 +214,9 @@
 			</form>
 
 			<p class="fine">
-				<a href="https://www.instagram.com/icarus.mx" target="_blank" rel="noopener">Instagram</a>
+				<a href="https://www.instagram.com/_icarus_mx_/" target="_blank" rel="noopener"
+					>Instagram @_icarus_mx_</a
+				>
 				· Hecho en México
 			</p>
 		</footer>
@@ -281,6 +327,61 @@
 		margin-top: 0.125rem;
 		color: var(--muted);
 		font-size: 11px;
+	}
+
+	/* Tote bags hang from the right margin: the menu line, mirrored. */
+	.right .section-title,
+	.right .detail {
+		text-align: right;
+	}
+	.right .sketch {
+		margin-right: 0;
+	}
+	.right .line {
+		flex-direction: row-reverse;
+	}
+
+	/* The rest of the catalog, folded. */
+	.more details {
+		border-bottom: 1px solid var(--rule);
+	}
+	.more summary {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		padding: 1rem 1.5rem;
+		cursor: pointer;
+		list-style: none;
+		font-family: 'Instrument Serif', Georgia, serif;
+		font-style: italic;
+		font-size: 1.375rem;
+		line-height: 1.2;
+	}
+	.more summary::-webkit-details-marker {
+		display: none;
+	}
+	.more summary::after {
+		content: '+';
+		color: var(--muted);
+		font-family: 'JetBrains Mono', ui-monospace, monospace;
+		font-style: normal;
+		font-size: 1rem;
+	}
+	.more details[open] > summary {
+		border-bottom: 1px solid var(--rule);
+	}
+	.more details[open] > summary::after {
+		content: '−';
+	}
+	.more summary:hover {
+		background: rgba(126, 166, 224, 0.05);
+	}
+	.more li:last-child {
+		border-bottom: 0;
+	}
+	.more .empty {
+		padding: 1.25rem 1.5rem;
+		color: var(--muted);
 	}
 
 	.menu-foot {

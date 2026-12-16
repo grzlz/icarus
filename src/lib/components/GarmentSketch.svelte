@@ -18,7 +18,6 @@
 		blue: 'rgba(40, 100, 230, 0.28)'
 	};
 
-	const isTee = $derived(type !== 'Hoodie');
 	const lines = $derived(phrase.split('\n'));
 
 	// Fit the longest line into the chest: JetBrains Mono is ~0.6em per char.
@@ -27,7 +26,7 @@
 		Math.min(15, chestWidth / (Math.max(...lines.map((l) => l.length)) * 0.6))
 	);
 	const lineHeight = $derived(fontSize * 1.2);
-	const chestY = $derived(isTee ? 92 : 101);
+	const chestY = $derived({ Hoodie: 101, 'Tote bag': 130 }[type] ?? 92);
 	const firstY = $derived(chestY - ((lines.length - 1) * lineHeight) / 2);
 
 	// Stitched frame around an embroidered phrase.
@@ -44,7 +43,20 @@
 		stroke-linejoin="round"
 		stroke-linecap="round"
 	>
-		{#if isTee}
+		{#if type === 'Tote bag'}
+			<!-- far strap, then near strap, then the bag -->
+			<path d="M76 72 C76 4 124 4 124 72" fill="none" opacity="0.5" />
+			<path
+				d="M70 88 L70 72 C70 -8 130 -8 130 72 L130 88 L123 88 L123 72 C123 2 77 2 77 72 L77 88 Z"
+			/>
+			<path d="M48 72 L152 72 L157 186 Q100 190 43 186 Z" />
+			<!-- top hem, strap stitching, side folds -->
+			<path
+				d="M47.6 80 L152.4 80 M71 73 L76 87 M76 73 L71 87 M124 73 L129 87 M129 73 L124 87 M50 186 L56 174 M150 186 L144 174"
+				fill="none"
+				opacity="0.6"
+			/>
+		{:else if type !== 'Hoodie'}
 			<path
 				d="M80 28 Q100 46 120 28 L150 38 L186 68 L166 92 L148 80 L148 182 L52 182 L52 80 L34 92 L14 68 L50 38 Z"
 			/>

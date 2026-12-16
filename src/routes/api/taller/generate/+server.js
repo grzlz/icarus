@@ -20,7 +20,8 @@ const QUALITY = { rapido: 'low', calidad: 'high' };
 
 const TYPES = {
 	playera: 't-shirt',
-	hoodie: 'pullover hoodie with a hood, front kangaroo pocket and drawstrings'
+	hoodie: 'pullover hoodie with a hood, front kangaroo pocket and drawstrings',
+	'tote bag': 'canvas tote bag with two shoulder straps'
 };
 
 const COLORS = {
@@ -39,14 +40,23 @@ const SCENES = {
 	model: 'worn by a model, relaxed upper-body crop, natural pose, clean studio lighting'
 };
 
+// A bag has no chest and nobody wears it on a hanger.
+const TOTE_SCENES = {
+	colgada: 'hanging by its straps from a plain wooden peg against a clean wall',
+	detalle:
+		'an extreme close-up detail shot of the printed front panel, the canvas filling the frame edge to edge',
+	model: 'carried on the shoulder of a model, relaxed crop, natural pose, clean studio lighting'
+};
+
 function buildPrompt({ type, garment, technique, scene }) {
 	const typeWord = TYPES[type] ?? TYPES.playera;
 	const color = COLORS[garment] ?? COLORS.black;
-	const sceneText = SCENES[scene] ?? SCENES.flatlay;
+	const isTote = type === 'tote bag';
+	const sceneText = (isTote && TOTE_SCENES[scene]) || (SCENES[scene] ?? SCENES.flatlay);
 	const techniqueText =
 		technique === 'bordado'
 			? 'The design is embroidered directly into the fabric: raised thread stitching with a slight pucker. No patch, no border, no box or outline of any kind around the lettering.'
-			: 'The design is screen-printed directly onto the fabric, soft matte ink settled into the cotton weave. The small wing graphic near the collar is the brand logo — reproduce its shape, placement and color exactly as shown in the reference.';
+			: `The design is screen-printed directly onto the fabric, soft matte ink settled into the cotton weave. The small wing graphic ${isTote ? 'in the upper corner' : 'near the collar'} is the brand logo — reproduce its shape, placement and color exactly as shown in the reference.`;
 
 	return [
 		`Turn this flat reference into a photorealistic product photo of a ${color} ${typeWord}, ${sceneText}.`,
@@ -54,7 +64,7 @@ function buildPrompt({ type, garment, technique, scene }) {
 		`line break and punctuation mark verbatim — do not correct spelling, translate, rephrase,`,
 		`restyle, or add any text or graphics beyond what the reference shows.`,
 		techniqueText,
-		`Heavyweight 220 gsm cotton with natural folds and realistic fabric texture, soft even`,
+		`${isTote ? 'Sturdy cotton canvas' : 'Heavyweight 220 gsm cotton'} with natural folds and realistic fabric texture, soft even`,
 		`studio lighting, true-to-life garment color, sharp focus on the design, square framing.`,
 		`Background: the same seamless warm off-white studio backdrop for every photo, hex #F4F1EA,`,
 		`with one soft natural product shadow — the whole catalog must look shot in one session.`,
