@@ -8,6 +8,8 @@
  * - phrase: the printed/embroidered text (newlines render as line breaks)
  * - line: optional one-line form, for a print that breaks mid-token (a CLI
  *   flag split at its hyphens). Read it through `oneLine()`.
+ * - logo: true when the print is the Icarus wing instead of text; `phrase`
+ *   is then just its name, for the menu line and the order message.
  * - type: 'Playera' | 'Hoodie' | 'Tote bag'
  * - garment: 'black' | 'white' | 'grey' | 'olive' | 'blue' (shirt color)
  * - technique: 'estampado' | 'bordado'
@@ -188,20 +190,9 @@ const catalog = [
 	},
 	// Tote bags — no mockups yet, so `image: null`
 	{
-		slug: 'tote-npm-install-despensa',
+		slug: 'tote-gpi-a-un-gpu',
 		nerd: 1,
-		phrase: 'npm install\ndespensa',
-		type: 'Tote bag',
-		garment: 'white',
-		technique: 'estampado',
-		price: '$299',
-		tag: 'Nuevo',
-		image: null
-	},
-	{
-		slug: 'tote-mv-super-casa',
-		nerd: 3,
-		phrase: 'mv super/*\n~/casa',
+		phrase: 'gpi a\nun gpu',
 		type: 'Tote bag',
 		garment: 'black',
 		technique: 'estampado',
@@ -210,13 +201,14 @@ const catalog = [
 		image: null
 	},
 	{
-		slug: 'tote-tar-czf-mandado',
-		nerd: 4,
-		phrase: 'tar -czf\nmandado.tgz',
+		slug: 'tote-logo-icarus',
+		nerd: 1,
+		phrase: 'logo Icarus',
+		logo: true,
 		type: 'Tote bag',
 		garment: 'white',
-		technique: 'bordado',
-		price: '$399',
+		technique: 'estampado',
+		price: '$299',
 		tag: 'Nuevo',
 		image: null
 	}

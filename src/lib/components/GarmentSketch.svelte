@@ -8,7 +8,13 @@
 	 * stitched frame, like an embroidered patch.
 	 * The garment color is a faint fill, so the drawing stays monochrome.
 	 */
-	let { phrase, type = 'Playera', garment = 'black', technique = 'estampado' } = $props();
+	let {
+		phrase,
+		type = 'Playera',
+		garment = 'black',
+		technique = 'estampado',
+		logo = false
+	} = $props();
 
 	const tints = {
 		black: 'rgba(0, 0, 0, 0.28)',
@@ -35,7 +41,11 @@
 	const frameH = $derived(lines.length * lineHeight + 9);
 </script>
 
-<svg viewBox="0 0 200 200" role="img" aria-label="{type} con la frase «{lines.join(' ')}»">
+<svg
+	viewBox="0 0 200 200"
+	role="img"
+	aria-label={logo ? `${type} con el logo de Icarus` : `${type} con la frase «${lines.join(' ')}»`}
+>
 	<g
 		fill={tints[garment] ?? tints.black}
 		stroke="var(--sketch-line)"
@@ -85,34 +95,39 @@
 		{/if}
 	</g>
 
-	{#if technique === 'bordado'}
-		<rect
-			x={100 - frameW / 2}
-			y={chestY - frameH / 2}
-			width={frameW}
-			height={frameH}
-			rx="3"
-			fill="none"
-			stroke="var(--sketch-ink)"
-			stroke-width="0.6"
-			stroke-dasharray="1.6 1.2"
-			opacity="0.75"
-		/>
-	{/if}
+	{#if logo}
+		<!-- logo.png is square with the wing centered and ~20% padding -->
+		<image href="/logo.png" x="55" y={chestY - 42} width="90" height="90" />
+	{:else}
+		{#if technique === 'bordado'}
+			<rect
+				x={100 - frameW / 2}
+				y={chestY - frameH / 2}
+				width={frameW}
+				height={frameH}
+				rx="3"
+				fill="none"
+				stroke="var(--sketch-ink)"
+				stroke-width="0.6"
+				stroke-dasharray="1.6 1.2"
+				opacity="0.75"
+			/>
+		{/if}
 
-	<text
-		x="100"
-		y={firstY}
-		text-anchor="middle"
-		dominant-baseline="middle"
-		font-family="'JetBrains Mono', ui-monospace, monospace"
-		font-weight="700"
-		font-size={fontSize}
-		letter-spacing="-0.02em"
-		fill="var(--sketch-ink)"
-	>
-		{#each lines as line, i (i)}
-			<tspan x="100" dy={i === 0 ? 0 : lineHeight}>{line.toLowerCase()}</tspan>
-		{/each}
-	</text>
+		<text
+			x="100"
+			y={firstY}
+			text-anchor="middle"
+			dominant-baseline="middle"
+			font-family="'JetBrains Mono', ui-monospace, monospace"
+			font-weight="700"
+			font-size={fontSize}
+			letter-spacing="-0.02em"
+			fill="var(--sketch-ink)"
+		>
+			{#each lines as line, i (i)}
+				<tspan x="100" dy={i === 0 ? 0 : lineHeight}>{line.toLowerCase()}</tspan>
+			{/each}
+		</text>
+	{/if}
 </svg>

@@ -10,7 +10,7 @@
 	import { knob, track } from '$lib/ab/client.js';
 	import { page } from '$app/state';
 
-	// The front of the menu: three pieces per section, in this order. Everything
+	// The front of the menu: up to three pieces per section, in this order. Everything
 	// else in the catalog folds into the "ver más" stack at the bottom.
 	const FRONT = {
 		Playera: [
@@ -23,7 +23,7 @@
 			'estampado-funciona-en-mi-local',
 			'estampado-la-vida-es-un-riesgo-kernel'
 		],
-		'Tote bag': ['tote-npm-install-despensa', 'tote-mv-super-casa', 'tote-tar-czf-mandado']
+		'Tote bag': ['tote-gpi-a-un-gpu', 'tote-logo-icarus']
 	};
 
 	const front = (type) =>
@@ -122,6 +122,7 @@
 					type={product.type}
 					garment={product.garment}
 					technique={product.technique}
+					logo={product.logo}
 				/>
 			</div>
 			<div class="line">
